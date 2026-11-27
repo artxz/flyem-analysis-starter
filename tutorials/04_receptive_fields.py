@@ -1,6 +1,7 @@
 # ---
 # jupyter:
 #   jupytext:
+#     formats: ipynb,py:percent
 #     text_representation:
 #       extension: .py
 #       format_name: percent
@@ -12,399 +13,251 @@
 #     name: python3
 # ---
 
-# %%
-# %load_ext autoreload
-# %autoreload 2
-
 # %% [markdown]
-# ### Set up
+# # 04 · Receptive fields on the eye's hex lattice
+#
+# The fly eye is a hexagonal array of about 900 ommatidia, and each one maps to
+# one column of the medulla. Columnar neurons (photoreceptors, L1–L3, Mi1, T4,
+# ...) come one per column, so their effective weights onto a downstream neuron
+# can be drawn on that lattice: an **anatomical receptive field**.
+#
+# You will learn:
+#
+# 1. how `coords` places a columnar neuron in its medulla column
+# 2. how to choose how many hops to include
+# 3. how to map effective weights from one eye onto the hex lattice and into
+#    visual space
+# 4. how `coords2` puts both eyes into one plot
+#
+# **Needs:** the downloaded data (`pixi run fetch-data`). The male CNS eye map
+# ships with the package. No neuPrint token. Runs in a few minutes.
 
 # %%
-"""
-Project setup. `flyem_analysis_starter` is installed in the Pixi environment, so no
-path setup is needed. Importing `config` reads `.env` (if present) for the neuPrint
-token and optional overrides; `config.DATA_DIR` is where the downloaded data lives.
-"""
-from pathlib import Path
-import sys
-
-from flyem_analysis_starter import config, data
-print(f"Data folder: {config.DATA_DIR}")
-
-# Prefer a local connectome_interpreter checkout (CI_DEV_PATH in .env) over the
-# pixi-installed wheel, so edits in the fork take effect via %autoreload 2.
-# insert(0, ...) is required: it must precede site-packages in the search order.
-import os
-ci_dev_path = os.environ.get('CI_DEV_PATH')
-if ci_dev_path and Path(ci_dev_path).is_dir():
-    sys.path.insert(0, str(Path(ci_dev_path)))
-    print(f"connectome_interpreter dev clone: {ci_dev_path}")
-else:
-    print("connectome_interpreter: using the pixi-installed package")
-
-# %%
-from flyem_analysis_starter.neuprint_client import connect
-c = connect(verbose=True)
-
-# %%
-import pandas as pd
-import numpy as np
-import scipy as sp
-
-import plotly.graph_objects as go
-import plotly.express as px
-import matplotlib.pyplot as plt
-
-import navis
-import neuprint
-from neuprint import fetch_adjacencies
 import connectome_interpreter as ci
+import numpy as np
+import pandas as pd
+import plotly.express as px
 
-# Guard against silently falling back to the pixi-installed copy.
-print(f"connectome_interpreter loaded from: {ci.__file__}")
-
-# %%
-# from connectome_interpreter import *
-
-# %%
-dataset = 'malecns_v1.0'
-# dataset = 'fafb_all_neurons'
-
-data_folder = config.DATA_DIR
-
-# Eyemap dataset folder, holding right.xlsx and left.xlsx. The male CNS eyemap
-# ships with the package; others come from `pixi run download-eyemaps`. The plot
-# functions take the folder and pick the file(s) themselves via `which_eye`.
+from flyem_analysis_starter import data
 from flyem_analysis_starter.eyemap import eyemap_dir as find_eyemap_dir
-eyemap_dir = find_eyemap_dir('eyemap_mcns_f20240701')
 
-results_folder = config.PROJECT_ROOT / 'results' / dataset
-results_folder.mkdir(parents=True, exist_ok=True)
+DATASET = "malecns_v1.0"
 
-# %% [markdown]
-#
-
-# %% [markdown] id="w7A8Y5Xnim_B"
-# # Getting data
-
-# %% [markdown] id="anHL7BwJ2AlU"
-# `meta` contains information about neurons. <br>
-# `conn_mat` is direct connectivity, without signs.
-#
-# Optional: remove connections between specified cell types
+# Eye map folder (right.xlsx, left.xlsx): where each medulla column points in
+# visual space. The plot functions pick the file from `which_eye`.
+eyemap_dir = find_eyemap_dir("eyemap_mcns_f20240701")
 
 # %% [markdown]
-# ## Neuron information
+# ## 1. Data, signs and column coordinates
+#
+# Signs follow the same convention as tutorial `03`: GABA and glutamate
+# inhibitory, everything else excitatory, and L1 excitatory.
 
 # %%
-# get meta
-# the idx column records the index of the neuron in inprop
-meta = data.load_meta(dataset)
-meta.shape
+meta = data.load_meta(DATASET)
+inprop = data.load_inprop(DATASET)
 
-# %%
-# simplify neurotransmitter types and define colors
-meta['nt'] = meta['nt'].replace(['histamine', 'dopamine', 'octopamine', 'serotonin'], 'other')          
-nt_to_color = {'acetylcholine': '#EE672D', 'glutamate': '#09A64D', 'gaba': '#1F4695', 'other': '#979DA5', 'unclear': '#979DA5'}
+meta["sign"] = meta["nt"].map({"glutamate": -1, "gaba": -1}).fillna(1).astype(int)
+meta.loc[meta.cell_type == "L1", "sign"] = 1
 
-#signs from neurotransmitter types
-meta['sign'] = meta['nt'].replace({'acetylcholine': 1, 'glutamate': -1, 'gaba': -1, 'other': 1, 'unclear': 1})
-#make L1 excitatory
-idx_L1 = meta[meta.cell_type == 'L1'].idx.tolist()
-meta.loc[idx_L1, 'sign'] = 1
-
-# %%
-# make dictionaries that map indices to meta info
 idx_to_type = dict(zip(meta.idx, meta.cell_type))
-idx_to_instance = dict(zip(meta.idx, meta.instance))
-idx_to_coords = dict(zip(meta.idx, meta.coords))
 idx_to_root = dict(zip(meta.idx, meta.bodyId))
 idx_to_sign = dict(zip(meta.idx, meta.sign))
 
+# %% [markdown]
+# `coords` is the medulla column of a columnar neuron, written `"x,y"`, where
+# `x = hex2 - hex1` and `y = hex2 + hex1` in the hex1/hex2 column numbering of
+# the optic-lobe connectome. Both optic lobes use the same numbering, so a left
+# and a right neuron in matching columns have the same `coords`. Neurons that are
+# not columnar have none.
+
 # %%
-# the cell types one can get hex coordinates for
-coord_types = meta[~meta.coords.isna()].instance.unique()
-coord_types
+columnar = meta[meta.coords.notna()]
+print(f"{len(columnar):,} neurons in {columnar.cell_type.nunique()} types have coords")
+columnar.loc[columnar.instance == "Mi1_R", ["bodyId", "instance", "coords"]].head()
+
+# %%
+mi1_right = columnar[columnar.instance == "Mi1_R"]
+print(f"{len(mi1_right)} right Mi1 neurons in {mi1_right.coords.nunique()} columns")
 
 # %% [markdown]
-# ## Propagated connectivity
-
-# %%
-# connectivity is a sparse matrix
-# pre in rows, post in columns
-conn_mat = data.load_prop(dataset) #full integer weights
-
-# normalize to get input-normalized weights
-total_post = conn_mat.sum(axis=0).A1.astype(float)
-col_sums_with_inversion = np.reciprocal(
-    total_post, where=total_post != 0
-)
-conn_mat = conn_mat.multiply(col_sums_with_inversion)
-conn_mat = conn_mat.astype(np.float32)
-
-# %% [markdown]
-# ## Optional: remove certain connections
-# Remove weights between all cell types that start with strings defined by type_del_pre and type_del_post
-
-# %%
-# type_del_pre = 'Mi1'
-# type_del_post = 'T4a'
-
-# idx_pre = np.array([meta.loc[i,'idx'] for i in meta.index if meta.loc[i,'cell_type'].startswith(type_del_pre)])
-# idx_post = np.array([meta.loc[i,'idx'] for i in meta.index if meta.loc[i,'cell_type'].startswith(type_del_post)])
-
-# conn_mat = modify_coo_matrix(conn_mat, idx_pre, idx_post, 0, re_normalize=False)
-# conn_mat = conn_mat.tocsc()
-
-# %% [markdown] id="L-gShtZ6H4Lh"
-# # anatomical receptive field (ARF)
-# Manually specify the following: <br>
-# `input_types` is a list of cell types which we treat as inputs. <br>
-# `output_types` is a list of cell types which we treat as outputs. <br>
-# `nr_hops_max` is the maximum number of hops (steps) allowed in the path search between input and output neurons. <br>
-# `direct_thre` is a lower threshold on the direct input-normalized connectivity. If 0 then all connections are considered. <br>
-# `signed` indicates whether to use signs (True) or not (False)
+# ## 2. Inputs, target and number of hops
 #
-# Notes: <br>
-# `inidx` and `outidx` below we also constrain the `input_types` and `output_types` to be on the right side only. <br>
-# `combining_method` below takes the mean connectivity over post neurons but is summed over pre neurons. <br>
-# Setting `nr_hops_max` too large (>4) could be slow. Check the plot of the summed effective input weight below. <br>
-# If `signed=True` then GABA and glutamate are treated as inhibitory and everything else as excitatory.
+# The inputs are the visual input types (as in tutorial `03`, without the
+# Hofbauer-Buchner eyelet, which has no column). The target is ER4d, a
+# central-complex ring neuron that is several hops away from the eye.
+#
+# - `nr_hops_max`: the longest paths to include; above 4 the search gets slow
+# - `direct_thre`: minimum `inprop` of every edge on a path
+# - `signed`: subtract inhibitory from excitatory effective weight
 
 # %%
-# input_types = ['L1', 'L2', 'L3', 'R8', 'R8d', 'R7', 'R7d', 'HBeyelet']
-input_types = ['L1', 'L2', 'L3', 'R8', 'R8d', 'R7', 'R7d']
-
-# output_types = ['T4a', 'T4b', 'T4c', 'T4d']
-# output_types = ['T4a']
-# output_types = ['LC10a']
-# output_types = ['AOTU016_b']
-output_types = ['ER4d']
+input_types = ["L1", "L2", "L3", "R8", "R8d", "R7", "R7d"]
+output_types = ["ER4d"]
 
 nr_hops_max = 4
-
 direct_thre = 0.00001
-
 signed = True
 
-# %%
-# find connectivity indices and print how many neurons
-inidx = meta.idx[meta.cell_type.isin(input_types) & (meta.side=='right')]
-print('Number of {} neurons: {}'.format(input_types, inidx.shape[0]))
-outidx = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='right')]
-print('Number of {} neurons: {}'.format(output_types, outidx.shape[0]))
+inidx = meta.idx[meta.cell_type.isin(input_types) & (meta.side == "right")]
+outidx = meta.idx[meta.cell_type.isin(output_types) & (meta.side == "right")]
+print(f"{len(inidx)} right input neurons, {len(outidx)} right {output_types} neurons")
+
+# %% [markdown]
+# Every effective weight in this notebook comes from the same recipe as in
+# tutorial `03`, wrapped in one function. `pre_groups` and `post_groups` say how
+# to label the sources and targets: by cell type, by column, or by body ID.
+
 
 # %%
-# summed effective input weights per number of hops
+def effective_weights(inidx, outidx, n_hops, pre_groups, post_groups):
+    """Signed (or unsigned) effective weights for paths of exactly `n_hops` hops.
+
+    Returns a table with one row per source group and one column per target
+    group, or None if there are no paths.
+    """
+    paths = ci.find_paths_of_length(inprop, inidx, outidx, n_hops)
+    if paths is None or paths.empty:
+        return None
+    paths = ci.filter_paths(paths, direct_thre)
+    if paths is None or paths.empty:
+        return None
+
+    def wide(weights):
+        grouped = ci.group_paths(weights, pre_groups, post_groups, combining_method="mean")
+        return grouped.pivot(index="pre", columns="post", values="weight").fillna(0)
+
+    if not signed:
+        return wide(ci.effective_conn_from_paths(paths, wide=False))
+    exc, inh = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
+    return wide(exc).sub(wide(inh), fill_value=0)
+
+
+# %% [markdown]
+# How much does each path length add? If the curve is still rising at
+# `nr_hops_max`, longer paths matter too.
+
+# %%
 path_lengths = list(range(1, nr_hops_max + 1))
-summed_weights = []
+summed = []
+for n in path_lengths:
+    w = effective_weights(inidx, outidx, n, idx_to_type, idx_to_type)
+    summed.append(0 if w is None else np.abs(w.values).sum())
 
-for i in path_lengths:
-    paths = ci.find_paths_of_length(conn_mat, inidx, outidx, i)
-    if (paths is None) or (paths.empty):
-        summed_weights.append(0)
-        continue
-
-    paths = ci.filter_paths(paths, direct_thre)
-    if (paths is None) or (paths.empty):
-        summed_weights.append(0)
-        continue
-
-    if not signed:
-        tmp_df = ci.effective_conn_from_paths(paths, wide=False)
-        tmp_df = ci.group_paths(tmp_df, idx_to_type, idx_to_type, combining_method='mean')
-        tmp_df = tmp_df.pivot(index='pre', columns='post', values='weight').fillna(0)
-    else:
-        tmp_df_e, tmp_df_i = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
-        tmp_df_e = ci.group_paths(tmp_df_e, idx_to_type, idx_to_type, combining_method='mean')
-        tmp_df_i = ci.group_paths(tmp_df_i, idx_to_type, idx_to_type, combining_method='mean')
-        tmp_df_e = tmp_df_e.pivot(index='pre', columns='post', values='weight').fillna(0)
-        tmp_df_i = tmp_df_i.pivot(index='pre', columns='post', values='weight').fillna(0)
-        tmp_df = tmp_df_e.sub(tmp_df_i, fill_value=0)
-
-    summed_weights.append(tmp_df.abs().values.sum())
-
-fig = px.line(x=path_lengths, y=summed_weights, markers=True)
-fig.update_xaxes(range=[0.9, nr_hops_max+.1], title='number of hops')
-fig.update_yaxes(title='summed effective input weight')
-fig.show()
-
-
-# %%
-#pick the output bodyIds of which the RF shall be shown (change by slider)
-outidx_r = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='right')][:1]
-outidx_l = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='left')][:1]
-rfidx = pd.concat([outidx_r, outidx_l])
-rfidx
-
-# %%
-
-# %% [markdown]
-# ## one eye
-#
-# Important:<br>
-# `inidx` should refer to input neurons from one side only (left or right). <br>
-# This left vs right choice should be consistent with `which_eye` during plotting. <br>
-# Use `coords` and `idx_to_coords` to map the effective weights to ME column coordinates. <br>
-#
-# ARFs are summed over all input bodyIds and input cell types <br>
-# `hex_heatmap`: effective weights in ME column coordinates <br>
-# `plot_mollweide_projection`: effective weights in visual space (after eyemap)
-
-# %%
-# find connectivity indices and print how many neurons
-inidx = meta.idx[meta.cell_type.isin(input_types) & (meta.side=='right')]
-print('Number of {} neurons: {}'.format(input_types, inidx.shape[0]))
-outidx = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='right')]
-print('Number of {} neurons: {}'.format(output_types, outidx.shape[0]))
-
-# %%
-#pick the output bodyIds of which the RF shall be shown (change by slider)
-outidx_r = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='right')][:1]
-outidx_l = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='left')][:1]
-rfidx = pd.concat([outidx_r, outidx_l])
-rfidx
-
-# %%
-
-all_coords = meta['coords'].dropna().unique()
-df = pd.DataFrame(
-    np.zeros((len(all_coords), len(rfidx))), 
-    index=all_coords, 
-    columns=rfidx.map(idx_to_root).values)
-for i in range(1, nr_hops_max + 1):
-    paths = ci.find_paths_of_length(conn_mat, inidx, rfidx, i)
-    if (paths is None) or paths.empty:
-        continue
-    paths = ci.filter_paths(paths, direct_thre)
-    if (paths is None) or (paths.empty):
-        continue
-
-    # grouping (relabelling pre -> coords, post -> rootId) is no longer done inside
-    # effective_conn_from_paths()/signed_effective_conn_from_paths(); call group_paths()
-    # explicitly on the long-format output, then pivot to wide ourselves.
-    if not signed:
-        tmp_df = ci.effective_conn_from_paths(paths, wide=False)
-        tmp_df = ci.group_paths(tmp_df, idx_to_coords, idx_to_root, combining_method='mean')
-        tmp_df = tmp_df.pivot(index='pre', columns='post', values='weight').fillna(0)
-    else:
-        tmp_df_e, tmp_df_i = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
-        tmp_df_e = ci.group_paths(tmp_df_e, idx_to_coords, idx_to_root, combining_method='mean')
-        tmp_df_i = ci.group_paths(tmp_df_i, idx_to_coords, idx_to_root, combining_method='mean')
-        tmp_df_e = tmp_df_e.pivot(index='pre', columns='post', values='weight').fillna(0)
-        tmp_df_i = tmp_df_i.pivot(index='pre', columns='post', values='weight').fillna(0)
-        tmp_df = tmp_df_e.sub(tmp_df_i, fill_value=0)
-    tmp_df = tmp_df[(tmp_df.index != "nan") & (~tmp_df.index.isnull())] #remove inputs without column assignment
-    tmp_df.columns = tmp_df.columns.astype(int)
-    df.loc[tmp_df.index, tmp_df.columns] += tmp_df
-
-# %%
-fig = ci.hex_heatmap(df,
-                eyemap_dir=eyemap_dir, which_eye='right',
-                  custom_colorscale='RdBu_r',
-                  global_min=-np.abs(df.values).max(),
-                  global_max=np.abs(df.values).max())
-fig.show()
-
-# %%
-fig = ci.plot_mollweide_projection(
-    df,
-    eyemap_dir=eyemap_dir, which_eye='right',
-    custom_colorscale='RdBu_r',
-    global_min=-np.abs(df.values).max(),
-    global_max=np.abs(df.values).max())
+fig = px.line(x=path_lengths, y=summed, markers=True, width=450, height=350)
+fig.update_xaxes(title="number of hops", dtick=1)
+fig.update_yaxes(title="summed |effective weight|")
 fig.show()
 
 # %% [markdown]
-# ## both eyes 
+# ## 3. One eye
 #
-# Important:<br>
-# `inidx` should refer to input neurons from both sides. <br>
-# `which_eye = 'both'` <br>
-# Use `coords2` and `idx_to_coords2` to map the effective weights to ME column coordinates. <br>
+# Label each source by its column (`coords`) and each target by its body ID, and
+# add up the weights over all path lengths. The result has one row per column
+# and one column per target neuron; we take one ER4d neuron from each side. The
+# inputs come from the right eye only, so `which_eye="right"`.
+#
+# `hex_heatmap` draws the weights on the medulla lattice;
+# `plot_mollweide_projection` uses the eye map to draw them in visual space. With
+# several target neurons, a slider switches between them.
+#
+# Both functions warn that a few percent of the columns are not on the eye map
+# (about 46 of 892 here). Those are rim columns that exist in the connectome but
+# have no measured viewing direction; the warning only matters if *most* columns
+# are missing, which means the wrong coordinate column was used.
+#
+# The weights are small (around 1e-5): four hops of input fractions multiply
+# down quickly. The left ER4d neuron gets almost nothing from the right eye.
 
 # %%
-#pick the output bodyIds of which the RF shall be shown (change by slider)
-outidx_r = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='right')][:1]
-outidx_l = meta.idx[meta.cell_type.isin(output_types) & (meta.side=='left')][:1]
-rfidx = pd.concat([outidx_r, outidx_l])
-rfidx
+rfidx = pd.concat(
+    [
+        meta.idx[meta.cell_type.isin(output_types) & (meta.side == "right")][:1],
+        meta.idx[meta.cell_type.isin(output_types) & (meta.side == "left")][:1],
+    ]
+)
+print("target body IDs:", [idx_to_root[i] for i in rfidx])
+
+
+def receptive_fields(inidx, column_of):
+    """Effective weights from each column onto each target in `rfidx`, 1..nr_hops_max hops."""
+    columns = pd.Series(column_of).dropna().unique()
+    rf = pd.DataFrame(0.0, index=columns, columns=[idx_to_root[i] for i in rfidx])
+    for n in range(1, nr_hops_max + 1):
+        w = effective_weights(inidx, rfidx, n, column_of, idx_to_root)
+        if w is None:
+            continue
+        w = w[w.index.notna() & (w.index != "nan")]  # drop inputs with no column
+        w.columns = w.columns.astype(int)  # body IDs, matching rf's columns
+        rf.loc[w.index, w.columns] += w
+    return rf
+
+
+idx_to_coords = dict(zip(meta.idx, meta.coords))
+rf_right = receptive_fields(inidx, idx_to_coords)
+vmax = np.abs(rf_right.values).max()
+rf_right.describe().loc[["min", "max"]]
+
+# %%
+ci.hex_heatmap(
+    rf_right, eyemap_dir=eyemap_dir, which_eye="right",
+    custom_colorscale="RdBu_r", global_min=-vmax, global_max=vmax,
+).show()  # fmt: skip
+
+# %%
+ci.plot_mollweide_projection(
+    rf_right, eyemap_dir=eyemap_dir, which_eye="right",
+    custom_colorscale="RdBu_r", global_min=-vmax, global_max=vmax,
+).show()  # fmt: skip
 
 # %% [markdown]
-# If no `coords2` column in `meta`, run this to attach it
-# ```
+# ## 4. Both eyes
+#
+# Because both eyes share one numbering, `coords` cannot tell a left column from
+# a right one. `coords2` moves each eye into its own block (the right eye to
+# positive x, the left eye mirrored to negative x), so the inputs from both eyes
+# can go into one table and one plot with `which_eye="both"`.
+#
+# The packaged male CNS table already has `coords2`. For a table without it, add
+# it with:
+#
+# ```python
 # from flyem_analysis_starter.eyemap import add_coords2
 # meta = add_coords2(meta)
 # ```
 
 # %%
+print(meta.loc[meta.instance.isin(["Mi1_R", "Mi1_L"]), ["instance", "coords", "coords2"]].head(4))
+
+inidx_both = meta.idx[meta.cell_type.isin(input_types) & meta.side.isin(["right", "left"])]
+print(f"{len(inidx_both)} input neurons from both eyes ({len(inidx)} on the right)")
+
 idx_to_coords2 = dict(zip(meta.idx, meta.coords2))
-
-inidx_both = meta.idx[meta.cell_type.isin(input_types) & meta.side.isin(('right', 'left'))]
-print(f'{len(inidx_both)} input neurons ({len(inidx)} on the right alone)')
-print(f'{meta.coords2.notna().sum()} neurons carry coords2, '
-      f'{meta.coords2.dropna().nunique()} distinct columns')
-
-print('target neurons per side:', meta.loc[meta.idx.isin(rfidx), 'side'].value_counts().to_dict())
+rf_both = receptive_fields(inidx_both, idx_to_coords2)
+vmax = np.abs(rf_both.values).max()
 
 # %%
-all_coords = meta['coords2'].dropna().unique()
-df = pd.DataFrame(
-    np.zeros((len(all_coords), len(rfidx))), 
-    index=all_coords, 
-    columns=rfidx.map(idx_to_root).values)
-for i in range(1, nr_hops_max + 1):
-    paths = ci.find_paths_of_length(conn_mat, inidx_both, rfidx, i)
-    if (paths is None) or paths.empty:
-        continue
-    paths = ci.filter_paths(paths, direct_thre)
-    if (paths is None) or (paths.empty):
-        continue
-
-    # grouping (relabelling pre -> coords, post -> rootId) is no longer done inside
-    # effective_conn_from_paths()/signed_effective_conn_from_paths(); call group_paths()
-    # explicitly on the long-format output, then pivot to wide ourselves.
-    if not signed:
-        tmp_df = ci.effective_conn_from_paths(paths, wide=False)
-        tmp_df = ci.group_paths(tmp_df, idx_to_coords2, idx_to_root, combining_method='mean')
-        tmp_df = tmp_df.pivot(index='pre', columns='post', values='weight').fillna(0)
-    else:
-        tmp_df_e, tmp_df_i = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
-        tmp_df_e = ci.group_paths(tmp_df_e, idx_to_coords2, idx_to_root, combining_method='mean')
-        tmp_df_i = ci.group_paths(tmp_df_i, idx_to_coords2, idx_to_root, combining_method='mean')
-        tmp_df_e = tmp_df_e.pivot(index='pre', columns='post', values='weight').fillna(0)
-        tmp_df_i = tmp_df_i.pivot(index='pre', columns='post', values='weight').fillna(0)
-        tmp_df = tmp_df_e.sub(tmp_df_i, fill_value=0)
-    tmp_df = tmp_df[(tmp_df.index != "nan") & (~tmp_df.index.isnull())] #remove inputs without column assignment
-    tmp_df.columns = tmp_df.columns.astype(int)
-    df.loc[tmp_df.index, tmp_df.columns] += tmp_df
-
-# %%
-df_max = np.abs(df.values).max()
-
-# hex_heatmap sizes itself to whichever lattice it draws and holds the hexagons
-# regular via scaleanchor, so no `sizing` override is needed for the wider
-# two-eye extent.
 ci.hex_heatmap(
-    df,
-    eyemap_dir=eyemap_dir,
-    which_eye='both',
-    title='both eyes',
-    custom_colorscale='RdBu_r',
-    global_min=-df_max,
-    global_max=df_max,
-).show()
+    rf_both, eyemap_dir=eyemap_dir, which_eye="both", title="both eyes",
+    custom_colorscale="RdBu_r", global_min=-vmax, global_max=vmax,
+).show()  # fmt: skip
 
 # %%
-df_max = np.abs(df.values).max()
-
 ci.plot_mollweide_projection(
-    df,
-    eyemap_dir=eyemap_dir,
-    which_eye='both',
-    custom_colorscale='RdBu_r',
-    global_min=-df_max,
-    global_max=df_max,
-).show()
+    rf_both, eyemap_dir=eyemap_dir, which_eye="both",
+    custom_colorscale="RdBu_r", global_min=-vmax, global_max=vmax,
+).show()  # fmt: skip
 
-# %%
+# %% [markdown]
+# ## Summary
+#
+# - `coords` is a columnar neuron's medulla column (`x = hex2 - hex1`,
+#   `y = hex2 + hex1`), shared by both eyes; `coords2` separates the eyes.
+# - Grouping sources by column turns effective weights into an anatomical
+#   receptive field, drawn with `hex_heatmap` (lattice) or
+#   `plot_mollweide_projection` (visual space, via the eye map).
+#
+# **Try it:** set `output_types = ["LC10a"]` (tutorial `03`'s target) or
+# `["T4a"]`, or `signed = False`.
+#
+# **Next:** tutorial `05_plot_neurons` draws the neurons themselves.

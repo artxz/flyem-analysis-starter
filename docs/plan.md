@@ -258,6 +258,11 @@ Each tutorial teaches one idea, runs top to bottom in a few minutes, and is buil
 
 The three paper-figure notebooks move to `examples/paper_figs/`, unchanged except their setup/import cells and one guard: in `paper_figs_visual_pathways_layers`, a missing flow file raises `FileNotFoundError("run pixi run fetch-data")` unless `RECOMPUTE_FLOW = True` is set (the recompute takes about 5 minutes).
 
+- [x] Tutorials `02`–`04`, written against the local `cache/data/` files
+  - Done 2026-11-27. `02_connectivity_matrices` is new; `03_pathways` and `04_receptive_fields` are rewrites of `pathways` / `receptive_fields` (renamed in a separate commit, so history follows). All three use `data.load_inprop()` instead of normalising `prop` by hand, never call `connect()`, and drop the `CI_DEV_PATH` block, since the pinned connectome_interpreter has `eyemap_dir=`. Restart & Run All with nbconvert: 16 s, 50 s and 78 s on a laptop
+  - `03` reproduces the Phase 0 reference weights (`LC10A_EFFECTIVE_WEIGHTS`). Its 3-hop pathway graph threshold went from 0.0001 to 0.02: the old value kept about 8,800 edges between 365 instances and made the notebook take 5.5 minutes, mostly drawing that graph
+  - `04` puts the repeated effective-weight loops into two functions and explains the eye-map warnings about rim columns
+  - Not yet checked with no `.env` present (the success criterion); none of the three reads a token or calls neuPrint
 - [ ] `README.md` (the quickstart and tutorial `00` are finished after the Phase 3 upload):
   - two-command quickstart (`pixi install`, `pixi run fetch-data`) for `02`–`04`; for `00`, `01`, `05` also "copy `.env.example` to `.env` and add your token"
   - a short "use it from your own project" section: install, `fetch_data()`, where the data and cache folders are and how to move them
@@ -308,10 +313,12 @@ Decided on 2026-11-19:
 
 Decided on 2026-11-21: the first data upload waits for the data build (Phase 3).
 
+Decided on 2026-11-27: the rest of Phase 3 (tagging the fork commits, the upload and testing it) moves to the end, after Phases 4 and 5. Until then, work that needs the hosted data is written but only partly checked: the README quickstart and tutorial `00` (`fetch-data` cannot run end to end), the fresh-clone and weekly CI jobs, and the wheel `fetch_data()` success criterion. Tutorials `02`–`04` read the local `cache/data/` files. Do not change `data/build.py` or `cache/build/` before the upload, or `publish-data` will refuse the changed files and the data must be rebuilt.
+
 Still open, and needed only before the first release (`v0.1.0`):
 
 | Decision | Options | Affects |
 | --- | --- | --- |
 | Distribution | Install from the Git URL only, or also publish releases to PyPI | README install line, release workflow; PyPI fits the middle-ground model but adds a publishing step per release for one maintainer |
 
-Order: Phases 0 → 5 in sequence. The one overlap: tutorials `02`–`04` (Phase 4) can be written during Phase 3, since they read only local data. Phases were reordered and renumbered on 2026-11-22, moving the data build ahead of the tutorials; Phases 0–2 kept their numbers, so commit messages and branch names (`phase1-package`, `phase2-data`) still match.
+Order: Phases 0 → 5 in sequence, except that the Phase 3 upload comes last (decided 2026-11-27, above). The one overlap: tutorials `02`–`04` (Phase 4) can be written during Phase 3, since they read only local data. Phases were reordered and renumbered on 2026-11-22, moving the data build ahead of the tutorials; Phases 0–2 kept their numbers, so commit messages and branch names (`phase1-package`, `phase2-data`) still match.
