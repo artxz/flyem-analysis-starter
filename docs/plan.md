@@ -262,21 +262,34 @@ The three paper-figure notebooks move to `examples/paper_figs/`, unchanged excep
   - Done 2026-11-27. `02_connectivity_matrices` is new; `03_pathways` and `04_receptive_fields` are rewrites of `pathways` / `receptive_fields` (renamed in a separate commit, so history follows). All three use `data.load_inprop()` instead of normalising `prop` by hand, never call `connect()`, and drop the `CI_DEV_PATH` block, since the pinned connectome_interpreter has `eyemap_dir=`. Restart & Run All with nbconvert: 16 s, 50 s and 78 s on a laptop
   - `03` reproduces the Phase 0 reference weights (`LC10A_EFFECTIVE_WEIGHTS`). Its 3-hop pathway graph threshold went from 0.0001 to 0.02: the old value kept about 8,800 edges between 365 instances and made the notebook take 5.5 minutes, mostly drawing that graph
   - `04` puts the repeated effective-weight loops into two functions and explains the eye-map warnings about rim columns
-  - Not yet checked with no `.env` present (the success criterion); none of the three reads a token or calls neuPrint
-- [ ] `README.md` (the quickstart and tutorial `00` are finished after the Phase 3 upload):
+  - Checked with no `.env` present and the neuPrint variables unset (the success criterion), 2026-11-27: 14 s, 47 s and 67 s
+- [x] Tutorials `00`, `01`, `05`
+  - Done 2026-11-27 (`27f27bf`), each run top to bottom with nbconvert: 12 s, 17 s and 25–40 s (first run, while skeletons download)
+  - `00_setup` checks the environment, folders, data and token. Until the first data release it skips `fetch_data()` and checks the local files instead (`if DATASET in data.hosted_datasets()`); drop that fallback after the upload
+  - `01_query_neuprint` covers `fetch_neurons`, `fetch_adjacencies`, `fetch_synapses` and `fetch_custom`, and shows that one LC10a_R neuron's adjacencies equal its `prop` column (399 partners, 1,833 synapses). It warns that `NeuronCriteria`'s `bodyId`, `type` and `instance` are OR'd
+  - `05_plot_neurons` replaces `plotting.ipynb` (deleted): packaged outlines, `plot_2d_cns`, `plot_3d_cns`, an ROI with synapses, caching and saving. One run failed once inside cloud-volume's mesh fetch (`IntervalTree: Null Interval`) and passed on rerun; watch for it in CI
+- [x] Move the paper-figure notebooks to `examples/paper_figs/` (`male_cns`, `optic_lobe`, `visual_pathways_layers`), with the flow guard
+  - Done 2026-11-27: pure renames in `97506e7`, edits in `e7b564e`. `visual_pathways_layers` reads the downloaded flow file and raises `FileNotFoundError` naming `fetch-data` when it is missing; `RECOMPUTE_FLOW = True` rebuilds into `CACHE_DIR/flow/` rather than `DATA_DIR`. The prose cites the papers instead of the gitignored `local/papers/` PDFs. Ran top to bottom in 39 s
+- [x] `README.md` (the quickstart and tutorial `00` are finished after the Phase 3 upload):
   - two-command quickstart (`pixi install`, `pixi run fetch-data`) for `02`–`04`; for `00`, `01`, `05` also "copy `.env.example` to `.env` and add your token"
   - a short "use it from your own project" section: install, `fetch_data()`, where the data and cache folders are and how to move them
   - how to get a neuPrint token, datasets covered, data provenance, licences and citations, where to ask for help
+  - Done 2026-11-27, plus a tutorial table and troubleshooting (including the `.pixi` rebuild after a PyPI-to-conda swap, from Phase 5). The quickstart carries a "first data release is not published yet" note
+  - [ ] After the upload: drop that note and tutorial `00`'s fallback, and time the quickstart
 - [x] `.env.example` (done: neuPrint server, dataset, token placeholder, `SEGMENTATION_SOURCE`, `SHELL_SOURCE`, plotting backends, `CI_DEV_PATH`): add `FLYEM_DATA_DIR` and `FLYEM_CACHE_DIR` once `config.py` exists, and keep the source values in sync with the `config.py` defaults
   - Added in Phase 1 (commented out), and the server, dataset and sources are marked optional
-- [ ] Glossary (README section or `docs/glossary.md`): `prop`, `inprop`, instance, type, hex1/hex2, `coords2`, effective connectivity, flow layers
-- [ ] `CLAUDE.md` / `AGENTS.md`: fill Key Concepts from the glossary and point to the package layout, so AI assistants give correct answers
-- [ ] `CONTRIBUTING.md`: what is stable and what is copy-and-edit (from "What stays stable"), where to keep your own work in a fork, what a pull request into `src/` needs (tests, a changelog line, a `tests/public_api.txt` update if the API changes), and that one maintainer reviews on a best-effort basis
-- [ ] Source notes: a one-line "Adapted from <repo>, <path or commit>" header in each copied file (`plotter.py`, `ng_view.py`, `ol_rf.py`, `roi_assets.py`) and a `params/README.md` entry for the column pins. Confirm the uncertain origins (`plotter.py`, `ng_view.py`, `ol_rf.py`) against the local clones of the paper repos
-- [ ] README "Acknowledgements and third-party code" section built from the tables in Current state; check each source repository's licence is compatible with public sharing
+- [x] Glossary (README section or `docs/glossary.md`): `prop`, `inprop`, instance, type, hex1/hex2, `coords2`, effective connectivity, flow layers
+- [x] `CLAUDE.md` / `AGENTS.md`: fill Key Concepts from the glossary and point to the package layout, so AI assistants give correct answers
+  - `AGENTS.md` holds the project context and rules; `CLAUDE.md` imports it. The glossary is `docs/glossary.md`, linked from the README
+- [x] `CONTRIBUTING.md`: what is stable and what is copy-and-edit (from "What stays stable"), where to keep your own work in a fork, what a pull request into `src/` needs (tests, a changelog line, a `tests/public_api.txt` update if the API changes), and that one maintainer reviews on a best-effort basis
+- [x] Source notes: a one-line "Adapted from <repo>, <path or commit>" header in each copied file (`plotter.py`, `ng_view.py`, `ol_rf.py`, `roi_assets.py`) and a `params/README.md` entry for the column pins. Confirm the uncertain origins (`plotter.py`, `ng_view.py`, `ol_rf.py`) against the local clones of the paper repos
+  - Done 2026-11-27 (`7d46e61`), checked against the local clones. All three come from reiserlab/visualpathways: `ng_view.py` (`cfb2795`) and `ol_rf.py` (`7968e75`) are identical copies; `plotter.py` is adapted from `7968e75` (which descends from the optic-lobe paper code). `roi_assets.py` is original but follows visualpathways' outline format. The column pins and the other optic-lobe tables are identical to visualpathways `params/` at `cfb2795` (`0cae786` is this repo's commit that added them). `roi_outlines/outline_cb_{1,2}.csv` are copies of visualpathways `params/` (`c24f167`), unused by the code. `params/README.md` lists every bundled file with its source and licence
+- [x] README "Acknowledgements and third-party code" section built from the tables in Current state; check each source repository's licence is compatible with public sharing
+  - Done 2026-11-27. Licences: visualpathways and the optic-lobe paper code GPL-3.0; navis and flybrains GPL-3.0-or-later; connectome_interpreter MIT; neuprint-python and cloud-volume BSD-3-Clause; the bundled eye map CC BY-SA 4.0 (cite Zhao et al. 2022 and Nern et al. 2025); flyconnectome/2025malecns states none (downloaded at run time, not redistributed). Sharing publicly is fine, but this repository has no licence yet and copies GPL-3.0 code, so its licence must be GPL-3.0-compatible: see Open decisions
 - [ ] Public-repository checks (the repository is already public, so these are overdue rather than gating):
   - ask GitHub Support to purge the old commits that held the email (`fafd5d2`, `ea662bd`, `fdd6fb4`)
-  - check that no cluster paths or internal hostnames appear in docs or notebooks
+  - [x] check that no cluster paths or internal hostnames appear in docs or notebooks
+    - Checked 2026-11-27 with `git grep` for cluster paths, internal hosts, personal paths and the email: only the public neuPrint servers appear
   - [x] confirm the male CNS and FlyWire terms allow redistributing the derived matrices. Checked 2026-11-20: male CNS v1.0 is CC BY 4.0 (male-cns.janelia.org/download); FlyWire public release v783 is CC BY-NC 4.0 (flywire.ai/guidelines; its Zenodo connectivity record says CC BY 4.0, and the stricter licence is used). Both allow redistribution with attribution, FlyWire for non-commercial use only. The licence and citations go into each release's notes and manifest entries; the README still needs them
 - [ ] Tag `v0.1.0` once Phases 1–4 are done (needs the Distribution decision below); move the changelog's Unreleased section under it
 
@@ -320,5 +333,6 @@ Still open, and needed only before the first release (`v0.1.0`):
 | Decision | Options | Affects |
 | --- | --- | --- |
 | Distribution | Install from the Git URL only, or also publish releases to PyPI | README install line, release workflow; PyPI fits the middle-ground model but adds a publishing step per release for one maintainer |
+| Licence | GPL-3.0 (matches the copied visualpathways code, `plotter.py`, `ng_view.py`, `ol_rf.py`, and the `params/` tables); or a permissive licence after rewriting those parts or getting the visualpathways authors' permission | `LICENSE`, `pyproject.toml` `license`, README; found 2026-11-27 (Phase 4 source notes) |
 
 Order: Phases 0 → 5 in sequence, except that the Phase 3 upload comes last (decided 2026-11-27, above). The one overlap: tutorials `02`–`04` (Phase 4) can be written during Phase 3, since they read only local data. Phases were reordered and renumbered on 2026-11-22, moving the data build ahead of the tutorials; Phases 0–2 kept their numbers, so commit messages and branch names (`phase1-package`, `phase2-data`) still match.

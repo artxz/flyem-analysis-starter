@@ -1,0 +1,55 @@
+# Contributing
+
+This repository has one maintainer. Issues and pull requests are welcome and are handled
+on a best-effort basis, so expect replies to take a while.
+
+## What is stable, and what to copy and edit
+
+| Part | Status | What that means for you |
+| --- | --- | --- |
+| `src/flyem_analysis_starter/`: the names each subpackage lists in `__all__`, plus `config` | **Stable** | Safe to import from your own code. A public name is removed or renamed only after one release that warns (`DeprecationWarning`); `CHANGELOG.md` says what to change. |
+| File names and columns of the hosted data | **Stable** | A change gets a new data release and a changelog entry. |
+| Names starting with `_`, and everything not in `__all__` | Not stable | May change in any release. |
+| `tutorials/`, `examples/` | Not stable | Teaching material: copy a notebook and edit it. They change whenever the library does; don't expect to merge them into a fork. |
+| `deferred/` | Not stable | Code waiting for missing dependencies. |
+
+Releases are tagged `v0.x.y`. Data releases are tagged separately, `data-<dataset>-r<n>`.
+
+## Working in a fork
+
+Keep your own analysis outside `src/`, `tutorials/` and `examples/`, for example in an
+`analysis/` folder. Upstream changes then merge without conflicts. Copy a tutorial into
+your folder rather than editing it in place.
+
+## Setting up for development
+
+```bash
+pixi install
+pixi run -e dev pre-commit install   # strips notebook outputs, keeps .ipynb/.py pairs in sync
+pixi run -e dev pytest -m "not data and not neuprint"
+```
+
+Tests marked `data` need the downloaded data (`pixi run fetch-data`); tests marked
+`neuprint` need a token in `.env`.
+
+Notebooks are stored as `.ipynb` plus a paired `.py` (Jupytext percent format). Edit
+either one; `pixi run lab` keeps them in sync, or run `pixi run jupytext --sync <file>`.
+If a pre-commit hook changes files, `git add` them and commit again.
+
+## Pull requests
+
+A pull request into `src/` needs:
+
+- tests for new or changed behaviour (`tests/`)
+- a line in `CHANGELOG.md` under "Unreleased", if the stable API changes
+- an update to `tests/public_api.txt`, if names are added to or removed from `__all__`
+- docstrings and type hints on public functions
+
+A pull request that adds or changes a tutorial needs the notebook to pass
+Restart & Run All, with outputs stripped (the pre-commit hook does this).
+
+Code or data copied from another repository needs a note saying where it came from (the
+repository, path and commit) and its licence: a header in a copied module, or a row in
+`src/flyem_analysis_starter/params/README.md` for package data.
+
+Pull requests are merged with merge commits, so the commit SHAs you cite stay valid.
