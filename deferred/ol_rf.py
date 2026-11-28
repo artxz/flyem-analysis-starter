@@ -1,6 +1,12 @@
 """Receptive-field utilities for OL neurons (input RFs, ellipse fits, alpha-hull
 column extents). Imported as a `utils` submodule — expects `src` on `sys.path`
-(handled by the entry-point scripts/notebooks)."""
+(handled by the entry-point scripts/notebooks).
+
+Copied from reiserlab/visualpathways, `src/utils/ol_rf.py` (commit
+7968e75, https://github.com/reiserlab/visualpathways), GPL-3.0, unchanged apart
+from these lines. It still imports the visualpathways `utils` modules,
+which are not part of this repository (see docs/plan.md, Phase 3).
+"""
 
 from utils.config import (
     DATA_DIR, DATASET, PARAMS_DIR, SIDE_CHAR,

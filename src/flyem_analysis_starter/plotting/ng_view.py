@@ -1,3 +1,9 @@
+"""Neuroglancer camera views (position, orientation, scale) for rendering neurons.
+
+Copied from reiserlab/visualpathways, `src/utils/ng_view.py` (commit
+cfb2795, https://github.com/reiserlab/visualpathways), GPL-3.0; unchanged
+apart from this docstring.
+"""
 
 from enum import Enum
 
