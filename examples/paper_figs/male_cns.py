@@ -15,13 +15,13 @@
 # %% [markdown]
 # # Figure styles from Berg et al. (2026), *Sexual dimorphism in the complete Drosophila male central nervous system connectome*
 #
-# Paper: `local/papers/mcns-flagship.pdf` (Cell 189:5504–5526). The paper publishes derived
+# Paper: Berg et al., Cell 189:5504–5526 (2026). The paper publishes derived
 # data rather than figure code: [flyconnectome/2025malecns](https://github.com/flyconnectome/2025malecns)
 # (cluster assignments, male-female edge tables). Its neuron renderings were made with
 # [navis](https://github.com/navis-org/navis) and cross-dataset registration with
 # [navis-flybrains](https://github.com/navis-org/navis-flybrains) (key resources table); only the
 # Fig. 4 whole-brain and optic-lobe slice views used the Blender pipeline of Nern et al.
-# (see `paper_figs_optic_lobe.ipynb`). This notebook rebuilds the requested panels from
+# (see `optic_lobe.ipynb`). This notebook rebuilds the requested panels from
 # neuPrint skeletons and ROI meshes with matplotlib.
 #
 # | panel | what it shows | data used here |

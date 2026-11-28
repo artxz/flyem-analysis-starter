@@ -15,11 +15,11 @@
 # %% [markdown]
 # # Layer distribution of optic-lobe cell types: Hoeller, Zhao et al., Fig. S1A
 #
-# `local/papers/mcns-visualpathway.pdf` is the supplementary information of *The organization
-# of visual pathways in the Drosophila brain* (Cell 189, 2026), so its first figure is
-# **Fig. S1**. Panel A shows the normalized distribution of hierarchical layers across
-# right-optic-lobe cell types, split by cell group (left) and by neurotransmitter type
-# (right): one marker+line trace per group, fraction of cell types per integer layer bin.
+# Paper: Hoeller, Zhao et al., *The organization of visual pathways in the Drosophila
+# brain* (Cell 189, 2026). Panel A of supplementary Fig. S1 shows the normalized
+# distribution of hierarchical layers across right-optic-lobe cell types, split by cell
+# group (left) and by neurotransmitter type (right): one marker+line trace per group,
+# fraction of cell types per integer layer bin.
 #
 # Code base: [reiserlab/visualpathways](https://github.com/reiserlab/visualpathways)
 #
@@ -31,9 +31,9 @@
 #   `utils/plotting_shared.py::_hist_lines`: the plot
 # - `utils/palettes.py::load_colors`: colours
 #
-# Inputs are the cached files the other tutorials use (`cache/data/malecns_v1.0_meta.csv`,
-# `_prop.npz`). The layers need one information-flow run over the whole connectome
-# (about 5 minutes); its result is cached in `cache/data/` and reused.
+# Inputs are the downloaded files the tutorials use (`pixi run fetch-data`): the male CNS
+# `meta` table and the precomputed right-eye flow layers. Set `RECOMPUTE_FLOW = True`
+# below to rebuild the layers from `prop` instead (about 5 minutes).
 
 # %% [markdown]
 # ## Set up
@@ -44,16 +44,12 @@ Project setup. `flyem_analysis_starter` is installed in the Pixi environment, so
 path setup is needed. Importing `config` reads `.env` (if present) for the neuPrint
 token and optional overrides; `config.DATA_DIR` is where the downloaded data lives.
 """
-from pathlib import Path
-import sys
-
 from flyem_analysis_starter import config, data
 print(f"Data folder: {config.DATA_DIR}")
 
 # %%
 import numpy as np
 import pandas as pd
-import scipy.sparse as sp
 import plotly.graph_objects as go
 import connectome_interpreter as ci
 
@@ -61,7 +57,8 @@ import connectome_interpreter as ci
 dataset = 'malecns_v1.0'
 data_folder = config.DATA_DIR
 side = 'r'                 # flow is seeded from the right eye and analysed for right-OL types
-n_steps, hit_thre = 20, 0.1
+n_steps, hit_thre = config.N_FLOW, config.HIT_THRE   # 20 steps, threshold 0.1
+RECOMPUTE_FLOW = False     # True: rebuild the layers from prop (about 5 minutes)
 
 # %% [markdown]
 # ## Neuron metadata: cell groups and signs
@@ -90,22 +87,28 @@ meta.main_groups.value_counts()
 # input-normalized connectivity and records, for every neuron, the step at which its
 # cumulative input first exceeds `hit_thre` (its "layer"). It writes
 # `{dataset}_{side}_flow_{n_steps}step_{hit_thre}thre_hit.csv` (per neuron) and
-# `..._hit_per_group.csv` (per instance). This is the slow step (about 5 minutes); it is
-# skipped when the file exists.
+# `..._hit_per_group.csv` (per instance). The published layers are part of the downloaded
+# data. With `RECOMPUTE_FLOW = True` the run (about 5 minutes) writes into
+# `CACHE_DIR/flow/` instead, so the downloaded files are never overwritten.
 
 # %%
-flow_file = data_folder / f'{dataset}_{side}_flow_{n_steps}step_{hit_thre}thre_hit.csv'
-if not flow_file.exists():
-    prop = data.load_prop(dataset)                                        # pre in rows, post in columns
-    total_post = np.asarray(prop.sum(axis=0)).ravel().astype(float)
-    inprop = prop.multiply(np.divide(1.0, total_post, out=np.zeros_like(total_post),
-                                     where=total_post != 0)).tocsc().astype(np.float32)
+flow_name = f'{dataset}_{side}_flow_{n_steps}step_{hit_thre}thre_hit.csv'
+if RECOMPUTE_FLOW:
+    flow_dir = config.CACHE_DIR / 'flow'
+    flow_dir.mkdir(parents=True, exist_ok=True)
     ci.find_instance_flow(
-        inprop, dict(zip(meta.idx, meta.instance.fillna('unknown'))),
+        data.load_inprop(dataset), dict(zip(meta.idx, meta.instance.fillna('unknown'))),
         flow_seed_groups=[f'{t}_{side.upper()}' for t in SEED_TYPES],
-        file_path=str(data_folder), save_prefix=f'{dataset}_{side}_flow_',
+        file_path=str(flow_dir), save_prefix=f'{dataset}_{side}_flow_',
         flow_steps=n_steps, flow_thre=hit_thre, method=config.FLOW_METHOD,
     )
+    flow_file = flow_dir / flow_name
+else:
+    flow_file = data_folder / flow_name
+    if not flow_file.exists():
+        raise FileNotFoundError(
+            f'{flow_file} not found: run `pixi run fetch-data` (or set RECOMPUTE_FLOW = True)'
+        )
 flow = pd.read_csv(flow_file).rename(columns={'cell_group': 'instance'})
 flow.head()
 
