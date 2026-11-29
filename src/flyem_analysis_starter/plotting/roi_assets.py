@@ -18,7 +18,7 @@ Written for this repository. The one-ring-per-file `x1,y1` CSV layout and the
 from __future__ import annotations
 
 import json
-from functools import lru_cache
+from functools import cache
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -79,7 +79,7 @@ def view_key(view: tuple[str, ...] | str) -> str | None:
     return _VIEW_BY_AXES.get(axes)
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_outline(region: str = "brain", view: str = "xy") -> tuple[pd.DataFrame, ...]:
     """Load the silhouette rings for a region and view, exterior ring first.
 
@@ -110,7 +110,7 @@ def get_outline_rings(region: str = "brain", view: str = "xy") -> list[np.ndarra
     return [df[["x1", "y1"]].to_numpy() for df in get_outline(region, view)]
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_mesh(region: str = "brain") -> tuple[np.ndarray, np.ndarray]:
     """Load the decimated shell mesh for a region as a (vertices, faces) pair.
 

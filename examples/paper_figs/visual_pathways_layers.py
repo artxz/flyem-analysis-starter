@@ -44,21 +44,23 @@ Project setup. `flyem_analysis_starter` is installed in the Pixi environment, so
 path setup is needed. Importing `config` reads `.env` (if present) for the neuPrint
 token and optional overrides; `config.DATA_DIR` is where the downloaded data lives.
 """
+
 from flyem_analysis_starter import config, data
+
 print(f"Data folder: {config.DATA_DIR}")
 
 # %%
+import connectome_interpreter as ci
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-import connectome_interpreter as ci
 
 # %%
-dataset = 'malecns_v1.0'
+dataset = "malecns_v1.0"
 data_folder = config.DATA_DIR
-side = 'r'                 # flow is seeded from the right eye and analysed for right-OL types
-n_steps, hit_thre = config.N_FLOW, config.HIT_THRE   # 20 steps, threshold 0.1
-RECOMPUTE_FLOW = False     # True: rebuild the layers from prop (about 5 minutes)
+side = "r"  # flow is seeded from the right eye and analysed for right-OL types
+n_steps, hit_thre = config.N_FLOW, config.HIT_THRE  # 20 steps, threshold 0.1
+RECOMPUTE_FLOW = False  # True: rebuild the layers from prop (about 5 minutes)
 
 # %% [markdown]
 # ## Neuron metadata: cell groups and signs
@@ -73,11 +75,17 @@ RECOMPUTE_FLOW = False     # True: rebuild the layers from prop (about 5 minutes
 # %%
 meta = data.load_meta(dataset)
 
-SEED_TYPES = ['L1', 'L2', 'L3', 'R7', 'R8', 'R7d', 'R8d', 'HBeyelet']
-GROUP_OF_SUPERCLASS = {'ol_intrinsic': 'VIN', 'visual_projection': 'VPN', 'visual_centrifugal': 'VCN'}
-meta['main_groups'] = meta.superclass.map(GROUP_OF_SUPERCLASS).fillna('other')
-meta.loc[meta.cell_type.isin(SEED_TYPES), 'main_groups'] = 'visual input'
-meta['sign'] = meta.nt.map({'acetylcholine': 1, 'gaba': -1, 'glutamate': -1}).fillna(0).astype(int)
+SEED_TYPES = ["L1", "L2", "L3", "R7", "R8", "R7d", "R8d", "HBeyelet"]
+GROUP_OF_SUPERCLASS = {
+    "ol_intrinsic": "VIN",
+    "visual_projection": "VPN",
+    "visual_centrifugal": "VCN",
+}
+meta["main_groups"] = meta.superclass.map(GROUP_OF_SUPERCLASS).fillna("other")
+meta.loc[meta.cell_type.isin(SEED_TYPES), "main_groups"] = "visual input"
+meta["sign"] = (
+    meta.nt.map({"acetylcholine": 1, "gaba": -1, "glutamate": -1}).fillna(0).astype(int)
+)
 meta.main_groups.value_counts()
 
 # %% [markdown]
@@ -92,24 +100,28 @@ meta.main_groups.value_counts()
 # `CACHE_DIR/flow/` instead, so the downloaded files are never overwritten.
 
 # %%
-flow_name = f'{dataset}_{side}_flow_{n_steps}step_{hit_thre}thre_hit.csv'
+flow_name = f"{dataset}_{side}_flow_{n_steps}step_{hit_thre}thre_hit.csv"
 if RECOMPUTE_FLOW:
-    flow_dir = config.CACHE_DIR / 'flow'
+    flow_dir = config.CACHE_DIR / "flow"
     flow_dir.mkdir(parents=True, exist_ok=True)
     ci.find_instance_flow(
-        data.load_inprop(dataset), dict(zip(meta.idx, meta.instance.fillna('unknown'))),
-        flow_seed_groups=[f'{t}_{side.upper()}' for t in SEED_TYPES],
-        file_path=str(flow_dir), save_prefix=f'{dataset}_{side}_flow_',
-        flow_steps=n_steps, flow_thre=hit_thre, method=config.FLOW_METHOD,
+        data.load_inprop(dataset),
+        dict(zip(meta.idx, meta.instance.fillna("unknown"))),
+        flow_seed_groups=[f"{t}_{side.upper()}" for t in SEED_TYPES],
+        file_path=str(flow_dir),
+        save_prefix=f"{dataset}_{side}_flow_",
+        flow_steps=n_steps,
+        flow_thre=hit_thre,
+        method=config.FLOW_METHOD,
     )
     flow_file = flow_dir / flow_name
 else:
     flow_file = data_folder / flow_name
     if not flow_file.exists():
         raise FileNotFoundError(
-            f'{flow_file} not found: run `pixi run fetch-data` (or set RECOMPUTE_FLOW = True)'
+            f"{flow_file} not found: run `pixi run fetch-data` (or set RECOMPUTE_FLOW = True)"
         )
-flow = pd.read_csv(flow_file).rename(columns={'cell_group': 'instance'})
+flow = pd.read_csv(flow_file).rename(columns={"cell_group": "instance"})
 flow.head()
 
 # %% [markdown]
@@ -117,26 +129,46 @@ flow.head()
 # (`_ensure_ol_sidecars`: right-side instances of the OL groups, without the R1-R6 stand-in).
 
 # %%
-flow = flow.merge(meta[['idx', 'cell_type', 'main_groups', 'sign']], on='idx', how='left')
-ol_neurons = flow[flow.instance.str.endswith(f'_{side.upper()}')
-                  & (flow.main_groups != 'other')
-                  & (flow.instance != f'R1-R6_{side.upper()}')]
-flow_type = (ol_neurons.groupby('instance')
-             .agg(cell_type=('cell_type', 'first'), hitting_time=('hitting_time', 'median'),
-                  sign=('sign', 'first'), main_groups=('main_groups', 'first'), count=('idx', 'size'))
-             .reset_index())
-print(f'{len(flow_type)} right-OL cell types')
-flow_type.groupby('main_groups').hitting_time.describe()[['count', '50%', 'min', 'max']]
+flow = flow.merge(
+    meta[["idx", "cell_type", "main_groups", "sign"]], on="idx", how="left"
+)
+ol_neurons = flow[
+    flow.instance.str.endswith(f"_{side.upper()}")
+    & (flow.main_groups != "other")
+    & (flow.instance != f"R1-R6_{side.upper()}")
+]
+flow_type = (
+    ol_neurons.groupby("instance")
+    .agg(
+        cell_type=("cell_type", "first"),
+        hitting_time=("hitting_time", "median"),
+        sign=("sign", "first"),
+        main_groups=("main_groups", "first"),
+        count=("idx", "size"),
+    )
+    .reset_index()
+)
+print(f"{len(flow_type)} right-OL cell types")
+flow_type.groupby("main_groups").hitting_time.describe()[["count", "50%", "min", "max"]]
 
 # %% [markdown]
 # ## Plot (`plotting_shared._hist_lines`)
 
 # %%
-AXIS = dict(showline=True, linewidth=1, linecolor='black', mirror=True,
-            ticks='outside', ticklen=5, tickcolor='black')
+AXIS = dict(
+    showline=True,
+    linewidth=1,
+    linecolor="black",
+    mirror=True,
+    ticks="outside",
+    ticklen=5,
+    tickcolor="black",
+)
 
 
-def hist_lines(df, val, col, bins, color_df, *, names=None, height=400, width=500, norm=True):
+def hist_lines(
+    df, val, col, bins, color_df, *, names=None, height=400, width=500, norm=True
+):
     """One marker+line trace per group in `df[col]`: histogram of `df[val]` over `bins`,
     normalized to a fraction of the group's cell types."""
     fig = go.Figure()
@@ -148,17 +180,24 @@ def hist_lines(df, val, col, bins, color_df, *, names=None, height=400, width=50
         counts, _ = np.histogram(sub[val], bins=bins)
         if norm:
             counts = counts / counts.sum()
-        fig.add_trace(go.Scatter(
-            x=centers, y=counts, mode='markers+lines',
-            name=str(names[group] if names else group),
-            marker=dict(color=color_df.loc[group, 'color']),
-            line=dict(color=color_df.loc[group, 'color']),
-        ))
+        fig.add_trace(
+            go.Scatter(
+                x=centers,
+                y=counts,
+                mode="markers+lines",
+                name=str(names[group] if names else group),
+                marker=dict(color=color_df.loc[group, "color"]),
+                line=dict(color=color_df.loc[group, "color"]),
+            )
+        )
     fig.update_layout(
-        font=dict(family='arial', size=18), xaxis_title=val,
+        font=dict(family="arial", size=18),
+        xaxis_title=val,
         xaxis_range=[bins[0], bins[-1]],
-        paper_bgcolor='white', plot_bgcolor='white',
-        height=height, width=width,
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        height=height,
+        width=width,
     )
     fig.update_xaxes(title_standoff=0, **AXIS)
     fig.update_yaxes(title_standoff=2, **AXIS)
@@ -166,23 +205,37 @@ def hist_lines(df, val, col, bins, color_df, *, names=None, height=400, width=50
 
 
 # colours from `utils/palettes.py::load_colors`
-colored_main_groups = pd.DataFrame(['#90f0a6', '#ffc4e2', '#64a0d1', '#cc9e4f'],
-                                   index=['visual input', 'VIN', 'VPN', 'VCN'], columns=['color'])
-colored_sign = pd.DataFrame(['#EE672D', '#979DA5', '#1F4695'], index=[1, 0, -1], columns=['color'])
-sign_names = {1: 'excitatory', 0: 'other', -1: 'inhibitory'}
+colored_main_groups = pd.DataFrame(
+    ["#90f0a6", "#ffc4e2", "#64a0d1", "#cc9e4f"],
+    index=["visual input", "VIN", "VPN", "VCN"],
+    columns=["color"],
+)
+colored_sign = pd.DataFrame(
+    ["#EE672D", "#979DA5", "#1F4695"], index=[1, 0, -1], columns=["color"]
+)
+sign_names = {1: "excitatory", 0: "other", -1: "inhibitory"}
 
 layer_bins = np.arange(-0.5, 6.5, 1)
-layer_axes = dict(xaxis_title='layer', xaxis_range=[-.1, 5.1], xaxis_tickvals=[0, 1, 2, 3, 4, 5],
-                  yaxis_title='frac. cell types', yaxis_range=[-.01, 1.01])
+layer_axes = dict(
+    xaxis_title="layer",
+    xaxis_range=[-0.1, 5.1],
+    xaxis_tickvals=[0, 1, 2, 3, 4, 5],
+    yaxis_title="frac. cell types",
+    yaxis_range=[-0.01, 1.01],
+)
 
 # %%
 # Fig. S1A left: by cell group
-fig = hist_lines(flow_type, 'hitting_time', 'main_groups', layer_bins, colored_main_groups)
+fig = hist_lines(
+    flow_type, "hitting_time", "main_groups", layer_bins, colored_main_groups
+)
 fig.update_layout(**layer_axes)
 fig.show()
 
 # %%
 # Fig. S1A right: by neurotransmitter type
-fig = hist_lines(flow_type, 'hitting_time', 'sign', layer_bins, colored_sign, names=sign_names)
+fig = hist_lines(
+    flow_type, "hitting_time", "sign", layer_bins, colored_sign, names=sign_names
+)
 fig.update_layout(**layer_axes)
 fig.show()

@@ -9,25 +9,29 @@ dataset-agnostic flow builders live in `data.flow`, the FlyWire counterparts in
 
 Adapted from reiserlab/visualpathways, `src/setup_data/malecns.py`.
 """
+
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
-import warnings
 
 import numpy as np
 import pandas as pd
 import scipy as sp
-from scipy import spatial
-from scipy.sparse import coo_matrix, csc_matrix
-
 from neuprint import (
     Client,
-    NeuronCriteria as NC,
     NotNull,
-    SynapseCriteria as SC,
     fetch_adjacencies,
     fetch_neurons,
     fetch_synapses,
 )
+from neuprint import (
+    NeuronCriteria as NC,
+)
+from neuprint import (
+    SynapseCriteria as SC,
+)
+from scipy import spatial
+from scipy.sparse import coo_matrix, csc_matrix
 
 # One definition of the two-eye frame, shared with the eyemap that
 # `download_eyemaps` writes, so neuron coords and background lattice cannot drift.
@@ -79,17 +83,19 @@ def fetch_typed_edges(
         from neuprint import default_client
 
         client = default_client()
-    typed = client.fetch_custom(
-        "MATCH (n:Neuron) WHERE n.type IS NOT NULL RETURN n.bodyId AS bodyId"
-    )["bodyId"].sort_values().to_numpy()
+    typed = (
+        client.fetch_custom(
+            "MATCH (n:Neuron) WHERE n.type IS NOT NULL RETURN n.bodyId AS bodyId"
+        )["bodyId"]
+        .sort_values()
+        .to_numpy()
+    )
     parts = []
     for start in range(0, len(typed), chunk_size):
         chunk = typed[start : start + chunk_size].tolist()
         end = start + len(chunk)
         print(f"  presynaptic neurons {start:,}-{end:,} of {len(typed):,}")
-        _, adj = fetch_adjacencies(
-            NC(bodyId=chunk), NC(type=NotNull), client=client
-        )
+        _, adj = fetch_adjacencies(NC(bodyId=chunk), NC(type=NotNull), client=client)
         adj = adj.loc[
             ~adj["roi"].isin(list(drop_rois)), ["bodyId_pre", "bodyId_post", "weight"]
         ]
@@ -140,8 +146,12 @@ def _remint_r78_bodyids(df: pd.DataFrame, side: str) -> pd.DataFrame:
 
 def load_r78_fill() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load and remint R7/R8 filled-in edge lists for the right and left OL."""
-    right = pd.read_csv(PARAMS_DIR / "edge_list_OLR_filled_in_082925_v1.csv.gz", compression="gzip")
-    left = pd.read_csv(PARAMS_DIR / "edge_list_OLL_filled_in_082925_v1.csv.gz", compression="gzip")
+    right = pd.read_csv(
+        PARAMS_DIR / "edge_list_OLR_filled_in_082925_v1.csv.gz", compression="gzip"
+    )
+    left = pd.read_csv(
+        PARAMS_DIR / "edge_list_OLL_filled_in_082925_v1.csv.gz", compression="gzip"
+    )
     return _remint_r78_bodyids(right, "R"), _remint_r78_bodyids(left, "L")
 
 
@@ -155,7 +165,9 @@ def merge_r78_fill(
     fills = pd.concat([color_df_R, color_df_L], ignore_index=True).drop_duplicates(
         subset=["bodyId_pre", "bodyId_post"], keep="last"
     )
-    conn_keys = pd.MultiIndex.from_arrays([conn_df["bodyId_pre"], conn_df["bodyId_post"]])
+    conn_keys = pd.MultiIndex.from_arrays(
+        [conn_df["bodyId_pre"], conn_df["bodyId_post"]]
+    )
     fill_keys = pd.MultiIndex.from_arrays([fills["bodyId_pre"], fills["bodyId_post"]])
     keep = ~conn_keys.isin(fill_keys)
     return pd.concat([conn_df.loc[keep], fills], ignore_index=True)
@@ -190,7 +202,7 @@ def fetch_neuron_table(
     frames = []
     for start in range(0, len(ids), batch_size):
         cql = f"""
-            WITH {ids[start:start + batch_size]} as bodyIds
+            WITH {ids[start : start + batch_size]} as bodyIds
             MATCH(n:Neuron)
             WHERE n.bodyId in bodyIds
             RETURN n.bodyId as bodyId, {returns}
@@ -248,8 +260,9 @@ def override_r78_metadata(
 
 
 def _load_pins(eyemap_dir: Path, roi_str: str) -> tuple[np.ndarray, int, np.ndarray]:
-    assert roi_str in ("ME(R)", "ME(L)", "LO(R)", "LO(L)", "LOP(R)", "LOP(L)"), \
+    assert roi_str in ("ME(R)", "ME(L)", "LO(R)", "LO(L)", "LOP(R)", "LOP(L)"), (
         f"Unsupported roi_str '{roi_str}'"
+    )
     if roi_str.endswith("(R)"):
         path = eyemap_dir / f"{roi_str[:-3]}_col_center_pins.pickle"
     else:
@@ -262,7 +275,9 @@ def _load_pins(eyemap_dir: Path, roi_str: str) -> tuple[np.ndarray, int, np.ndar
 
 
 def _all_hex_df(eyemap_dir: Path) -> pd.DataFrame:
-    me_df = pd.read_excel(eyemap_dir / "ME_columnar-cells_location.xlsx").convert_dtypes()
+    me_df = pd.read_excel(
+        eyemap_dir / "ME_columnar-cells_location.xlsx"
+    ).convert_dtypes()
     return me_df[["hex1_id", "hex2_id"]].drop_duplicates().reset_index(drop=True)
 
 
@@ -278,7 +293,9 @@ def _find_hex_ids(xyz_df: pd.DataFrame, roi_str: str, eyemap_dir: Path) -> pd.Da
     return result.merge(col_df, how="left", on="col_id")
 
 
-def _find_neuron_hex_ids(syn_df: pd.DataFrame, roi_str: str, eyemap_dir: Path) -> pd.DataFrame:
+def _find_neuron_hex_ids(
+    syn_df: pd.DataFrame, roi_str: str, eyemap_dir: Path
+) -> pd.DataFrame:
     """Majority-vote one hex coord per bodyId assuming all synapses lie in `roi_str`."""
     syn_df = syn_df.copy()
     hex_df = _find_hex_ids(syn_df, roi_str, eyemap_dir)
@@ -294,9 +311,14 @@ def _find_neuron_hex_ids(syn_df: pd.DataFrame, roi_str: str, eyemap_dir: Path) -
 
 
 def _coords_from_hex(hex1, hex2) -> pd.Series:
-    x = pd.Series(hex2).astype(int).reset_index(drop=True) - pd.Series(hex1).astype(int).reset_index(drop=True)
-    y = pd.Series(hex2).astype(int).reset_index(drop=True) + pd.Series(hex1).astype(int).reset_index(drop=True)
+    x = pd.Series(hex2).astype(int).reset_index(drop=True) - pd.Series(hex1).astype(
+        int
+    ).reset_index(drop=True)
+    y = pd.Series(hex2).astype(int).reset_index(drop=True) + pd.Series(hex1).astype(
+        int
+    ).reset_index(drop=True)
     return x.astype(str) + "," + y.astype(str)
+
 
 def _xy_from_coords(coords) -> tuple[pd.Series, pd.Series]:
     """Split `'x,y'` coord strings into nullable-integer `(x, y)` Series.
@@ -336,7 +358,10 @@ def add_coords2(meta: pd.DataFrame) -> pd.DataFrame:
         Copy of `meta` with a `coords2` column. Idempotent.
     """
     if "coords2" in meta.columns:
-        warnings.warn("add_coords2: 'coords2' already present, leaving meta unchanged.")
+        warnings.warn(
+            "add_coords2: 'coords2' already present, leaving meta unchanged.",
+            stacklevel=2,
+        )
         return meta.copy()
 
     out = meta.copy()
@@ -363,15 +388,23 @@ def _majority_coords_for(
         return pd.Series(dtype=str)
     syn_df = fetch_synapses(NC(bodyId=list(bodyIds)), SC(rois=[roi]), client=client)
     neu = _find_neuron_hex_ids(syn_df, roi_str=roi, eyemap_dir=eyemap_dir)
-    neu["coords"] = _coords_from_hex(neu["hex1_id"].values, neu["hex2_id"].values).values
+    neu["coords"] = _coords_from_hex(
+        neu["hex1_id"].values, neu["hex2_id"].values
+    ).values
     return neu.set_index("bodyId")["coords"]
 
 
 def _load_columnar_sheet(side: str) -> pd.DataFrame:
     """Long-form coord table from ME{_L}_columnar-cells_location + Mi1→T4 alignment."""
     assert side in ("r", "l")
-    S = side.upper()  # uppercase used by neuPrint ROI names + instance suffix + filenames
-    col_xlsx = "ME_columnar-cells_location.xlsx" if side == "r" else "ME_L_columnar-cells_location.xlsx"
+    S = (
+        side.upper()
+    )  # uppercase used by neuPrint ROI names + instance suffix + filenames
+    col_xlsx = (
+        "ME_columnar-cells_location.xlsx"
+        if side == "r"
+        else "ME_L_columnar-cells_location.xlsx"
+    )
     t4_xlsx = "mi1_t4_alignment.xlsx" if side == "r" else "mi1_t4_alignment_L.xlsx"
 
     col = pd.read_excel(PARAMS_DIR / col_xlsx, dtype=str, engine="openpyxl")
@@ -383,14 +416,20 @@ def _load_columnar_sheet(side: str) -> pd.DataFrame:
     t4["Mi1"] = t4["Mi1"].astype(str)
     t4 = t4[t4["valid_group"] == 1]
     merged = col.merge(t4, how="left", on="Mi1")
-    merged = merged[["hex1_id", "hex2_id", "T4a", "T4b", "T4c", "T4d"]].drop_duplicates()
-    merged = merged.melt(["hex1_id", "hex2_id"], var_name="cell_type", value_name="bodyId")
+    merged = merged[
+        ["hex1_id", "hex2_id", "T4a", "T4b", "T4c", "T4d"]
+    ].drop_duplicates()
+    merged = merged.melt(
+        ["hex1_id", "hex2_id"], var_name="cell_type", value_name="bodyId"
+    )
     merged = merged[~pd.isna(merged["bodyId"])]
     merged["instance"] = merged["cell_type"] + f"_{S}"
 
     out = pd.concat([long, merged], ignore_index=True)
     out = out[~pd.isna(out["bodyId"])].copy()
-    out["coords"] = _coords_from_hex(out["hex1_id"].values, out["hex2_id"].values).values
+    out["coords"] = _coords_from_hex(
+        out["hex1_id"].values, out["hex2_id"].values
+    ).values
     out["bodyId"] = out["bodyId"].astype(int)
     return out
 
@@ -401,7 +440,9 @@ def add_column_coords(meta: pd.DataFrame) -> pd.DataFrame:
         [_load_columnar_sheet("r"), _load_columnar_sheet("l")],
         ignore_index=True,
     )
-    return meta.merge(col_df[["bodyId", "coords"]].drop_duplicates(), on="bodyId", how="left")
+    return meta.merge(
+        col_df[["bodyId", "coords"]].drop_duplicates(), on="bodyId", how="left"
+    )
 
 
 def add_r78_dorsal_l3_coords(
@@ -434,11 +475,15 @@ def add_r78_dorsal_l3_coords(
             if bids_old:
                 cmap = _majority_coords_for(bids_old, roi, client, PARAMS_DIR)
                 old_coords = out.loc[idx_old, "bodyId"].map(cmap)
-                out.loc[idx_old, "coords"] = old_coords.fillna(out.loc[idx_old, "coords"]).values
+                out.loc[idx_old, "coords"] = old_coords.fillna(
+                    out.loc[idx_old, "coords"]
+                ).values
 
-        bids_dorsal = out.loc[
-            out["instance"].isin([f"R7d_{S}", f"R8d_{S}"]), "bodyId"
-        ].unique().tolist()
+        bids_dorsal = (
+            out.loc[out["instance"].isin([f"R7d_{S}", f"R8d_{S}"]), "bodyId"]
+            .unique()
+            .tolist()
+        )
         if bids_dorsal:
             cmap = _majority_coords_for(bids_dorsal, roi, client, PARAMS_DIR)
             out["coords"] = out["coords"].fillna(out["bodyId"].map(cmap))
@@ -466,7 +511,9 @@ def finalize_meta(meta: pd.DataFrame, sorted_nodes: list[int]) -> pd.DataFrame:
     out.loc[na_idx, "instance"] = out.loc[na_idx, "cell_type"] + "_0"
 
     last = out["instance"].str[-1]
-    out["side"] = np.where(last == "L", "left", np.where(last == "R", "right", "noside"))
+    out["side"] = np.where(
+        last == "L", "left", np.where(last == "R", "right", "noside")
+    )
 
     out["instance"] = out["cell_type"] + "_" + out["side"].map(SIDE_WORD)
 
@@ -508,8 +555,16 @@ def build_sparse_matrices(
     n = len(sorted_nodes)
     row = df["pre_idx"].values
     col = df["post_idx"].values
-    prop = coo_matrix((df["weight"].values, (row, col)), shape=(n, n)).tocsc().astype(np.int32)
-    inprop = coo_matrix((df["rel_input"].values, (row, col)), shape=(n, n)).tocsc().astype(np.float32)
+    prop = (
+        coo_matrix((df["weight"].values, (row, col)), shape=(n, n))
+        .tocsc()
+        .astype(np.int32)
+    )
+    inprop = (
+        coo_matrix((df["rel_input"].values, (row, col)), shape=(n, n))
+        .tocsc()
+        .astype(np.float32)
+    )
     return prop, inprop
 
 
@@ -549,7 +604,9 @@ _OL_ROIS = ["ME(R)", "LO(R)", "LOP(R)", "ME(L)", "LO(L)", "LOP(L)"]
 
 
 def _fetch_input_neuropil(
-    instance: str, client: Client, threshold: float = 0.05,
+    instance: str,
+    client: Client,
+    threshold: float = 0.05,
 ) -> pd.DataFrame:
     """ROIs receiving >= `threshold` of `instance`'s post synapses.
 
@@ -596,7 +653,9 @@ def _fetch_input_neuropil(
 
 
 def _fetch_post_syn_per_col_for_instance(
-    instance: str, roi_str: str, client: Client,
+    instance: str,
+    roi_str: str,
+    client: Client,
 ) -> pd.DataFrame:
     """Per-column post-synapse counts for bodies in `instance` within `roi_str`.
 
@@ -629,9 +688,16 @@ def _fetch_post_syn_per_col_for_instance(
 
 
 INPUT_SYN_PER_COL_COLS = [
-    "bodyId", "instance", "roi", "column",
-    "hex1_id", "hex2_id", "x", "y",
-    "synapse_count", "synapse_frac",
+    "bodyId",
+    "instance",
+    "roi",
+    "column",
+    "hex1_id",
+    "hex2_id",
+    "x",
+    "y",
+    "synapse_count",
+    "synapse_frac",
 ]
 
 
@@ -704,7 +770,9 @@ def _ol_layer_rois(side_char: str) -> list[str]:
 
 
 def fetch_roi_adj(
-    instances, side_char: str, client: Client,
+    instances,
+    side_char: str,
+    client: Client,
 ) -> pd.DataFrame:
     """Adjacency restricted to the OL layer ROIs on `side_char`.
 

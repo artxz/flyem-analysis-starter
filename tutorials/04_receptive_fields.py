@@ -124,12 +124,16 @@ def effective_weights(inidx, outidx, n_hops, pre_groups, post_groups):
         return None
 
     def wide(weights):
-        grouped = ci.group_paths(weights, pre_groups, post_groups, combining_method="mean")
+        grouped = ci.group_paths(
+            weights, pre_groups, post_groups, combining_method="mean"
+        )
         return grouped.pivot(index="pre", columns="post", values="weight").fillna(0)
 
     if not signed:
         return wide(ci.effective_conn_from_paths(paths, wide=False))
-    exc, inh = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
+    exc, inh = ci.signed_effective_conn_from_paths(
+        paths, wide=False, idx_to_nt=idx_to_sign
+    )
     return wide(exc).sub(wide(inh), fill_value=0)
 
 
@@ -227,9 +231,15 @@ ci.plot_mollweide_projection(
 # ```
 
 # %%
-print(meta.loc[meta.instance.isin(["Mi1_R", "Mi1_L"]), ["instance", "coords", "coords2"]].head(4))
+print(
+    meta.loc[
+        meta.instance.isin(["Mi1_R", "Mi1_L"]), ["instance", "coords", "coords2"]
+    ].head(4)
+)
 
-inidx_both = meta.idx[meta.cell_type.isin(input_types) & meta.side.isin(["right", "left"])]
+inidx_both = meta.idx[
+    meta.cell_type.isin(input_types) & meta.side.isin(["right", "left"])
+]
 print(f"{len(inidx_both)} input neurons from both eyes ({len(inidx)} on the right)")
 
 idx_to_coords2 = dict(zip(meta.idx, meta.coords2))

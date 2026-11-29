@@ -74,7 +74,9 @@ print("regions:", roi_assets.REGIONS, "views:", roi_assets.VIEWS)
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
 for ax, region in zip(axes, roi_assets.REGIONS):
     for i, ring in enumerate(roi_assets.get_outline_rings(region, "xy")):
-        ax.add_patch(Polygon(ring[:, :2], fill=False, lw=1, color="k" if i == 0 else "grey"))
+        ax.add_patch(
+            Polygon(ring[:, :2], fill=False, lw=1, color="k" if i == 0 else "grey")
+        )
     ax.autoscale()
     ax.invert_yaxis()  # neuPrint y points ventral; flip so dorsal is up
     ax.set_aspect("equal")
