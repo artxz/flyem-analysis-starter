@@ -20,6 +20,9 @@ build-data = "python -m flyem_analysis_starter.data.build"
 publish-data = "python -m flyem_analysis_starter.data.publish"
 # Import the heavy stack and run one tiny neuPrint query (skipped without a token).
 smoke = "python -m flyem_analysis_starter.smoke"
+# Run notebooks top to bottom, like Restart & Run All, saving the executed copies:
+#   pixi run execute-notebooks --output-dir <folder> tutorials/02_*.ipynb
+execute-notebooks = "jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3"
 
 [dependencies]
 python = ">=3.11,<3.12"

@@ -1,0 +1,22 @@
+# On pull requests: the fresh-clone job on Linux, Windows and macOS, with the
+# environment and data restored from Actions caches. Fails until the first data
+# release is published (docs/plan.md, Phase 3 upload).
+name: Fresh clone
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-clone:
+    uses: ./.github/workflows/fresh-clone-reusable.yml
+    with:
+      cold: false
+    secrets: inherit
