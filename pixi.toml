@@ -18,6 +18,8 @@ fetch-data = "python -m flyem_analysis_starter.data.fetch"
 build-data = "python -m flyem_analysis_starter.data.build"
 # Maintainer only: upload built files as a GitHub data release.
 publish-data = "python -m flyem_analysis_starter.data.publish"
+# Import the heavy stack and run one tiny neuPrint query (skipped without a token).
+smoke = "python -m flyem_analysis_starter.smoke"
 
 [dependencies]
 python = ">=3.11,<3.12"
