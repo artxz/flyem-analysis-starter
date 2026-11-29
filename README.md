@@ -169,7 +169,7 @@ a new release.
 ├── docs/                        # plan, glossary
 ├── tests/
 ├── tools/                       # development scripts (notebook pair check)
-└── .github/workflows/           # CI: push checks, fresh clone, weekly cold download
+└── .github/workflows/           # CI: push checks, fresh clone, monthly cold download
 ```
 
 ## Troubleshooting

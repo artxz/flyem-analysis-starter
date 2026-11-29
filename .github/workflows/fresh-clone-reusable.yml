@@ -1,7 +1,7 @@
 # The newcomer's path on a clean checkout: pixi install, fetch-data, the tests that
 # need data (and a token, when the secret is available), and every tutorial run
 # top to bottom. Called by fresh-clone.yml (pull requests, with caches) and
-# cold-download.yml (weekly, no caches, timed). See docs/plan.md, Phase 5.
+# cold-download.yml (monthly, no caches, timed). See docs/plan.md, Phase 5.
 #
 # Needs the hosted data: until the first data release is published (Phase 3
 # upload), `fetch-data` fails and so does this workflow.
@@ -14,8 +14,8 @@ on:
         description: "No Actions caches; time pixi install + fetch-data + tutorial 02, fail above the budget"
         type: boolean
         default: false
-      gallery:
-        description: "Also execute the examples/paper_figs notebooks (needs the token)"
+      notebook-run:
+        description: "Notebook run: also execute the examples/paper_figs notebooks (needs the token)"
         type: boolean
         default: false
       budget-minutes:
@@ -149,12 +149,12 @@ jobs:
         if: env.HAS_TOKEN != 'true'
         run: echo "::notice::No neuPrint token secret (fork pull request?); skipped tutorials 00, 01, 05"
 
-      - name: Gallery (examples/paper_figs)
-        if: inputs.gallery && env.HAS_TOKEN == 'true'
+      - name: Notebook run (examples/paper_figs)
+        if: inputs.notebook-run && env.HAS_TOKEN == 'true'
         env:
           NEUPRINT_APPLICATION_CREDENTIALS: ${{ secrets.NEUPRINT_APPLICATION_CREDENTIALS }}
         run: |
-          pixi run execute-notebooks --output-dir "$RUNNER_TEMP/gallery" \
+          pixi run execute-notebooks --output-dir "$RUNNER_TEMP/paper_figs" \
             examples/paper_figs/*.ipynb
 
       # Only the no-token notebooks are uploaded, so no artifact can hold a token.

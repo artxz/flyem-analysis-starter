@@ -29,7 +29,7 @@ deferred/             # ol_rf.py, waiting for missing upstream modules
 tests/                # pytest; markers `data` (needs downloaded files) and `neuprint` (needs a token)
   installed/          # run by CI against the built wheel, outside the checkout; skipped in a clone
 tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches its .py
-.github/workflows/    # ci.yml (every push), fresh-clone.yml (PRs), cold-download.yml (weekly)
+.github/workflows/    # ci.yml (every push), fresh-clone.yml (PRs), cold-download.yml (monthly)
 ```
 
 ## Key concepts
