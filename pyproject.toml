@@ -57,3 +57,32 @@ markers = [
     "data: needs the prebuilt files in cache/data (run `pixi run fetch-data`)",
     "neuprint: needs a neuPrint token in .env and network access",
 ]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+# Notebooks are linted through their .py:percent pairs; jupytext copies fixes over.
+extend-exclude = [
+    "*.ipynb",
+    # Identical copies of upstream files (see their headers); keep them byte-identical.
+    "deferred/ol_rf.py",
+    "src/flyem_analysis_starter/plotting/ng_view.py",
+    # Frozen until the first data upload: publish-data checks the build provenance.
+    "src/flyem_analysis_starter/data/build.py",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "UP", "B"]
+# B905: zip() without strict= is the norm in this code base.
+ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebook pairs import mid-file and end cells with bare expressions to display them.
+"{tutorials,examples}/**/*.py" = ["E402", "B018"]
+# The lambdas in plot_cns_neurons run inside the loop, so late binding is harmless.
+"src/flyem_analysis_starter/plotting/plotter.py" = ["B023"]
+# Jupyter injects `c` into its config files.
+"jupyter_server_config.py" = ["F821"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["flyem_analysis_starter"]

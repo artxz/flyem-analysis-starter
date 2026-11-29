@@ -44,6 +44,8 @@ jupyterlab = ">=4.5.4,<5"
 openpyxl = ">=3.1,<4"
 platformdirs = ">=4"
 shapely = ">=2"
+# Imported directly by examples/paper_figs/optic_lobe; navis also needs it.
+trimesh = ">=4,<6"
 
 # CPU-only conda-forge build so pip's resolver (see connectome-interpreter's
 # `torch` requirement below) doesn't fall back to a PyPI wheel that bundles
@@ -75,6 +77,8 @@ pre-commit = "*"
 nbstripout = "*"
 pytest = "*"
 nbconvert = "*"
+# Keep in step with the ruff-pre-commit rev in .pre-commit-config.yaml.
+ruff = "==0.17.6"
 
 [feature.dev.tasks]
 test = "pytest"

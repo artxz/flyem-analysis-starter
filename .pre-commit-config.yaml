@@ -8,6 +8,19 @@ repos:
         # params/rois/roi_meshes/brain_shell.npz is 3.2 MB
         args: ["--maxkb=4000"]
 
+  # Lint (with safe fixes) and format Python files. Settings and excluded files are
+  # in pyproject.toml [tool.ruff]. Runs before jupytext, which copies changes in
+  # the tutorials/examples .py pairs over to their notebooks. Keep rev in step
+  # with ruff in pixi.toml.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+
   # Strip outputs and execution counts before notebooks are committed.
   - repo: https://github.com/kynan/nbstripout
     rev: 0.9.1
