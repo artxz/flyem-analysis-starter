@@ -76,7 +76,7 @@ the data loaders. Then, in Python:
 ```python
 from flyem_analysis_starter import data
 
-data.fetch_data("malecns_v1.0")        # once; checks hashes, skips files already there
+data.fetch_data("malecns_v1.0")  # once; checks hashes, skips files already there
 meta = data.load_meta("malecns_v1.0")
 inprop = data.load_inprop("malecns_v1.0")
 ```
@@ -156,11 +156,16 @@ a new release.
 ├── examples/paper_figs/         # gallery
 ├── deferred/                    # code waiting for missing dependencies
 ├── docs/                        # plan, glossary
-└── tests/
+├── tests/
+├── tools/                       # development scripts (notebook pair check)
+└── .github/workflows/           # CI: push checks, fresh clone, weekly cold download
 ```
 
 ## Troubleshooting
 
+- **First check:** `pixi run smoke` imports the full stack (neuprint, navis,
+  connectome_interpreter, torch, cloud-volume, flybrains) and runs one tiny neuPrint
+  query, so a broken environment or token shows up in seconds.
 - **A notebook cannot find a data file:** run `pixi run fetch-data`, or check
   `config.DATA_DIR` if you set `FLYEM_DATA_DIR`.
 - **`NeuprintConnectionError`:** the token is missing or wrong; see "neuPrint token".

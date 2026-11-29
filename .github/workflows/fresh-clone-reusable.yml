@@ -127,17 +127,23 @@ jobs:
             tutorials/03_pathways.ipynb \
             tutorials/04_receptive_fields.ipynb
 
-      # 05 failed once inside cloud-volume's mesh fetch (IntervalTree: Null
-      # Interval) and passed on rerun; see docs/plan.md, Phase 4.
+      # 05 sometimes fails inside cloud-volume's mesh fetch (IntervalTree: Null
+      # Interval, a zero-length timing interval) and passes on rerun; seen twice in
+      # four Windows runs (docs/plan.md, Phase 4 and 5). It gets one retry, with a
+      # warning, so the flake shows without failing the job.
       - name: Tutorials 00, 01, 05 (token)
         if: env.HAS_TOKEN == 'true'
         env:
           NEUPRINT_APPLICATION_CREDENTIALS: ${{ secrets.NEUPRINT_APPLICATION_CREDENTIALS }}
         run: |
-          pixi run execute-notebooks --output-dir "$RUNNER_TEMP/notebooks-token" \
+          out="$RUNNER_TEMP/notebooks-token"
+          pixi run execute-notebooks --output-dir "$out" \
             tutorials/00_setup.ipynb \
-            tutorials/01_query_neuprint.ipynb \
-            tutorials/05_plot_neurons.ipynb
+            tutorials/01_query_neuprint.ipynb
+          if ! pixi run execute-notebooks --output-dir "$out" tutorials/05_plot_neurons.ipynb; then
+            echo "::warning::Tutorial 05 failed; retrying once (known cloud-volume IntervalTree flake)"
+            pixi run execute-notebooks --output-dir "$out" tutorials/05_plot_neurons.ipynb
+          fi
 
       - name: Skipped token tutorials
         if: env.HAS_TOKEN != 'true'

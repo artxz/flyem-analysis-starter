@@ -25,12 +25,25 @@ your folder rather than editing it in place.
 
 ```bash
 pixi install
-pixi run -e dev pre-commit install   # strips notebook outputs, keeps .ipynb/.py pairs in sync
+pixi run -e dev pre-commit install   # ruff, strips notebook outputs, keeps .ipynb/.py pairs in sync
+pixi run smoke                       # imports the full stack, one tiny neuPrint query
 pixi run -e dev pytest -m "not data and not neuprint"
 ```
 
 Tests marked `data` need the downloaded data (`pixi run fetch-data`); tests marked
-`neuprint` need a token in `.env`.
+`neuprint` need a token in `.env`. `pixi run smoke` skips its query without a token.
+
+Code is linted and formatted with ruff (settings in `pyproject.toml`); the pre-commit
+hook runs it, or run `pixi run -e dev ruff check --fix .` and `pixi run -e dev ruff format .`.
+`src/flyem_analysis_starter/data/build.py` is excluded until the first data upload, and
+two files kept identical to their upstream copies are excluded for good.
+
+GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`): ruff,
+`pixi run -e dev check-pairs` (every notebook matches its `.py`), the tests above on
+Linux and Windows, and the built wheel installed into a plain virtual environment and
+tested from outside the checkout (`tests/installed/`). Pull requests also run the
+fresh-clone job on Linux, Windows and macOS: `fetch-data`, the data tests and every
+tutorial (`pixi run execute-notebooks`).
 
 Notebooks are stored as `.ipynb` plus a paired `.py` (Jupytext percent format). Edit
 either one; `pixi run lab` keeps them in sync, or run `pixi run jupytext --sync <file>`.
