@@ -276,6 +276,7 @@ The three paper-figure notebooks move to `examples/paper_figs/`, unchanged excep
   - how to get a neuPrint token, datasets covered, data provenance, licences and citations, where to ask for help
   - Done 2026-11-27, plus a tutorial table and troubleshooting (including the `.pixi` rebuild after a PyPI-to-conda swap, from Phase 5). The quickstart carries a "first data release is not published yet" note
   - [ ] After the upload: drop that note and tutorial `00`'s fallback, and time the quickstart
+  - Changed 2026-11-29: the quickstart now sets up `.env` (token) first, before `pixi install`, since the repository is meant to be used with it; `pixi run smoke` added as an optional check
 - [x] `.env.example` (done: neuPrint server, dataset, token placeholder, `SEGMENTATION_SOURCE`, `SHELL_SOURCE`, plotting backends, `CI_DEV_PATH`): add `FLYEM_DATA_DIR` and `FLYEM_CACHE_DIR` once `config.py` exists, and keep the source values in sync with the `config.py` defaults
   - Added in Phase 1 (commented out), and the server, dataset and sources are marked optional
 - [x] Glossary (README section or `docs/glossary.md`): `prop`, `inprop`, instance, type, hex1/hex2, `coords2`, effective connectivity, flow layers
