@@ -84,6 +84,8 @@ ruff = "==0.17.6"
 
 [feature.dev.tasks]
 test = "pytest"
+# Fail if any tutorials/ or examples/ notebook differs from its .py:percent pair.
+check-pairs = "python tools/check_pairs.py"
 
 [environments]
 default = { solve-group = "default" }

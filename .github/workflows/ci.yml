@@ -1,0 +1,120 @@
+# On every push: lint, notebook pairs, and the tests that need neither data nor a
+# token, on Linux and Windows; then the built wheel, installed outside the checkout.
+# This is the required status check on `main` (docs/plan.md, Phase 5).
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PIXI_VERSION: v0.65.0
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: Lint and notebook pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: ${{ env.PIXI_VERSION }}
+          environments: dev
+          locked: true
+          cache: true
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      # The jupytext hook syncs by timestamp, which a fresh checkout scrambles;
+      # check-pairs below compares contents instead.
+      - name: Pre-commit hooks (ruff, nbstripout, large files)
+        run: SKIP=jupytext pixi run -e dev pre-commit run --all-files --show-diff-on-failure
+
+      - name: Notebook pairs in sync
+        run: pixi run -e dev check-pairs
+
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: ${{ env.PIXI_VERSION }}
+          environments: default dev
+          locked: true
+          cache: true
+
+      - name: Import every module
+        run: |
+          pixi run -e dev python - <<'EOF'
+          import importlib, pkgutil
+          import flyem_analysis_starter as pkg
+          names = [pkg.__name__] + [
+              m.name for m in pkgutil.walk_packages(pkg.__path__, f"{pkg.__name__}.")
+          ]
+          for name in names:
+              importlib.import_module(name)
+          print(f"imported {len(names)} modules")
+          EOF
+
+      # Imports the heavy stack in one process. The neuPrint query runs only when the
+      # repository secret is available (not on forks).
+      - name: Smoke test
+        env:
+          NEUPRINT_APPLICATION_CREDENTIALS: ${{ secrets.NEUPRINT_APPLICATION_CREDENTIALS }}
+        run: pixi run smoke
+
+      - name: Tests without data or token
+        run: pixi run -e dev pytest -m "not data and not neuprint" -ra
+
+      - name: Build the wheel
+        run: pixi run -e dev python -m pip wheel . --no-deps --no-build-isolation -w dist
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: wheel
+          path: dist/*.whl
+          retention-days: 14
+
+      # A regular install: a plain virtual environment, the wheel with its core
+      # dependencies from PyPI, and tests run from a folder outside the checkout.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Installed-copy tests outside the checkout
+        run: |
+          work="$RUNNER_TEMP/installed"
+          mkdir -p "$work"
+          python -m venv "$work/venv"
+          if [ "$RUNNER_OS" = Windows ]; then py="$work/venv/Scripts/python"; else py="$work/venv/bin/python"; fi
+          "$py" -m pip install --quiet dist/*.whl pytest
+          cp tests/installed/test_installed_copy.py "$work/"
+          cd "$work"
+          "$py" -c "from flyem_analysis_starter import config; assert config.PROJECT_ROOT is None, config.PROJECT_ROOT"
+          "$py" -m pytest test_installed_copy.py -ra -p no:cacheprovider
