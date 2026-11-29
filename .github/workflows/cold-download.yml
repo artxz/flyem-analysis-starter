@@ -1,7 +1,7 @@
 # Monthly: the fresh-clone job with every Actions cache disabled, so pixi install
 # and fetch-data download everything, as for a newcomer. Times pixi install,
 # fetch-data and tutorial 02, and fails above 15 minutes. A manual run also
-# does the notebook run (examples/paper_figs). Fails until the first data release is published.
+# does the notebook run (examples/paper_figs).
 #
 # GitHub pauses scheduled workflows after 60 days without repository activity.
 name: Cold download (monthly)

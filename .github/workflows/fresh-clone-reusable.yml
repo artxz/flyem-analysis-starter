@@ -2,9 +2,7 @@
 # need data (and a token, when the secret is available), and every tutorial run
 # top to bottom. Called by fresh-clone.yml (pull requests, with caches) and
 # cold-download.yml (monthly, no caches, timed). See docs/plan.md, Phase 5.
-#
-# Needs the hosted data: until the first data release is published (Phase 3
-# upload), `fetch-data` fails and so does this workflow.
+# The data comes from the data releases listed in params/data_manifest.json.
 name: Fresh clone (reusable)
 
 on:
