@@ -86,7 +86,9 @@ sorted(client.fetch_datasets())
 # %%
 neurons, roi_counts = fetch_neurons(NC(instance="LC10a_R"))
 print(f"{len(neurons)} neurons, {neurons.shape[1]} columns")
-neurons[["bodyId", "type", "instance", "pre", "post", "consensusNt", "superclass"]].head()
+neurons[
+    ["bodyId", "type", "instance", "pre", "post", "consensusNt", "superclass"]
+].head()
 
 # %% [markdown]
 # `pre` and `post` count the neuron's presynaptic sites (outputs) and

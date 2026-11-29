@@ -22,10 +22,14 @@ src/flyem_analysis_starter/
   eyemap/             # eye maps, coords2
   plotting/           # plot_2d_cns, plot_3d_cns, cached fetchers, roi_assets
   params/             # package data; params/README.md lists sources and licences
+  smoke.py            # `pixi run smoke`: import the heavy stack, one tiny neuPrint query
 tutorials/            # 00_setup … 05_plot_neurons (.ipynb paired with .py)
 examples/paper_figs/  # gallery: male CNS, optic lobe, visual pathways figures
 deferred/             # ol_rf.py, waiting for missing upstream modules
 tests/                # pytest; markers `data` (needs downloaded files) and `neuprint` (needs a token)
+  installed/          # run by CI against the built wheel, outside the checkout; skipped in a clone
+tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches its .py
+.github/workflows/    # ci.yml (every push), fresh-clone.yml (PRs), cold-download.yml (monthly)
 ```
 
 ## Key concepts
@@ -70,5 +74,10 @@ tests/                # pytest; markers `data` (needs downloaded files) and `neu
   print it or write it into a notebook. Notebook outputs are stripped before commit.
 - **Tests:** `pixi run -e dev pytest -m "not data and not neuprint"` needs neither data nor
   a token; drop the `-m` filter locally when both are available.
+- **Lint and CI:** ruff (settings in `pyproject.toml`) runs in pre-commit and in CI;
+  `data/build.py` is excluded until the first data upload. CI (`.github/workflows/`) is the
+  gate on `main`: if a change adds a module, a dependency or a notebook, check that
+  `ci.yml` and `tests/installed/` still cover it. A `pyproject.toml` change also changes
+  `pixi.lock` (the editable package's hash); commit both, since CI installs `--locked`.
 - **Git:** pull requests are merged with merge commits (not squash or rebase), because
   release notes and docs cite commit SHAs.

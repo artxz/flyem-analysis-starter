@@ -76,7 +76,9 @@ PROP_DTYPE = np.int32
 
 def _require(path: Path) -> Path:
     if not path.exists():
-        pytest.skip(f"{path.name} not found in {path.parent}; run `pixi run fetch-data`")
+        pytest.skip(
+            f"{path.name} not found in {path.parent}; run `pixi run fetch-data`"
+        )
     return path
 
 
@@ -95,7 +97,9 @@ def prop() -> sp.csc_matrix:
 def inprop(prop) -> sp.csc_matrix:
     """Input-normalized weights, as in the notebooks (column sums of 1)."""
     total_post = np.asarray(prop.sum(axis=0)).ravel().astype(float)
-    inv = np.divide(1.0, total_post, out=np.zeros_like(total_post), where=total_post != 0)
+    inv = np.divide(
+        1.0, total_post, out=np.zeros_like(total_post), where=total_post != 0
+    )
     return prop.multiply(inv).tocsc().astype(np.float32)
 
 
@@ -185,14 +189,18 @@ def _effective_weights_onto(meta, inprop, signed: bool) -> tuple[pd.Series, pd.S
         if paths is None or paths.empty:
             continue
         if signed:
-            e, i = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
+            e, i = ci.signed_effective_conn_from_paths(
+                paths, wide=False, idx_to_nt=idx_to_sign
+            )
         else:
             e = ci.effective_conn_from_paths(paths, wide=False)
             i = e.iloc[:0]
         for frame, acc in ((e, exc), (i, inh)):
             if frame.empty:
                 continue
-            grouped = ci.group_paths(frame, idx_to_instance, idx_to_instance, combining_method="mean")
+            grouped = ci.group_paths(
+                frame, idx_to_instance, idx_to_instance, combining_method="mean"
+            )
             w = grouped[grouped.post == target].set_index("pre").weight
             acc[:] = acc.add(w, fill_value=0).reindex(acc.index, fill_value=0)
     return exc, inh

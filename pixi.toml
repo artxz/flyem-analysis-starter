@@ -18,6 +18,11 @@ fetch-data = "python -m flyem_analysis_starter.data.fetch"
 build-data = "python -m flyem_analysis_starter.data.build"
 # Maintainer only: upload built files as a GitHub data release.
 publish-data = "python -m flyem_analysis_starter.data.publish"
+# Import the heavy stack and run one tiny neuPrint query (skipped without a token).
+smoke = "python -m flyem_analysis_starter.smoke"
+# Run notebooks top to bottom, like Restart & Run All, saving the executed copies:
+#   pixi run execute-notebooks --output-dir <folder> tutorials/02_*.ipynb
+execute-notebooks = "jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3"
 
 [dependencies]
 python = ">=3.11,<3.12"
@@ -44,6 +49,8 @@ jupyterlab = ">=4.5.4,<5"
 openpyxl = ">=3.1,<4"
 platformdirs = ">=4"
 shapely = ">=2"
+# Imported directly by examples/paper_figs/optic_lobe; navis also needs it.
+trimesh = ">=4,<6"
 
 # CPU-only conda-forge build so pip's resolver (see connectome-interpreter's
 # `torch` requirement below) doesn't fall back to a PyPI wheel that bundles
@@ -75,9 +82,13 @@ pre-commit = "*"
 nbstripout = "*"
 pytest = "*"
 nbconvert = "*"
+# Keep in step with the ruff-pre-commit rev in .pre-commit-config.yaml.
+ruff = "==0.17.6"
 
 [feature.dev.tasks]
 test = "pytest"
+# Fail if any tutorials/ or examples/ notebook differs from its .py:percent pair.
+check-pairs = "python tools/check_pairs.py"
 
 [environments]
 default = { solve-group = "default" }

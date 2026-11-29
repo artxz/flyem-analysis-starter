@@ -66,7 +66,9 @@ inprop = data.load_inprop(DATASET)
 # The colours are used for the pathway graphs below.
 
 # %%
-meta["nt"] = meta["nt"].replace(["histamine", "dopamine", "octopamine", "serotonin"], "other")
+meta["nt"] = meta["nt"].replace(
+    ["histamine", "dopamine", "octopamine", "serotonin"], "other"
+)
 nt_to_color = {
     "acetylcholine": "#EE672D",
     "glutamate": "#09A64D",
@@ -131,7 +133,9 @@ in_labels = [f"{t}_R" for t in input_types]
 
 def by_instance(weights):
     """Group neuron-level effective weights into an output × input instance table."""
-    grouped = ci.group_paths(weights, idx_to_instance, idx_to_instance, combining_method="mean")
+    grouped = ci.group_paths(
+        weights, idx_to_instance, idx_to_instance, combining_method="mean"
+    )
     wide = grouped.pivot(index="post", columns="pre", values="weight")
     return wide.reindex(index=out_labels, columns=in_labels).fillna(0)
 
@@ -148,7 +152,9 @@ for n_hop in range(1, nr_hops_max + 1):
         continue
 
     if signed:
-        exc, inh = ci.signed_effective_conn_from_paths(paths, wide=False, idx_to_nt=idx_to_sign)
+        exc, inh = ci.signed_effective_conn_from_paths(
+            paths, wide=False, idx_to_nt=idx_to_sign
+        )
     else:
         exc = ci.effective_conn_from_paths(paths, wide=False)
         inh = exc.assign(weight=0.0)
@@ -184,7 +190,8 @@ def to_long(frame, sign_label):
 
 
 feat_norm_long = pd.concat(
-    [to_long(feat_exc, "excitatory"), to_long(feat_inh, "inhibitory")], ignore_index=True
+    [to_long(feat_exc, "excitatory"), to_long(feat_inh, "inhibitory")],
+    ignore_index=True,
 )
 
 # %%
@@ -203,7 +210,9 @@ if plot_signed:
     plot_df["fraction"] *= plot_df["sign"].map({"excitatory": 1, "inhibitory": -1})
     title = "Visual input to each output type (signed)"
 else:
-    plot_df = feat_norm_long.groupby(["instance", "VI"], as_index=False)["fraction"].sum()
+    plot_df = feat_norm_long.groupby(["instance", "VI"], as_index=False)[
+        "fraction"
+    ].sum()
     title = "Visual input to each output type"
 
 fig = px.bar(
@@ -249,7 +258,9 @@ for nr_hop, thre_layer in zip(nr_hops, weight_thre):
         print(f"No paths with {nr_hop} hops")
         continue
 
-    paths = ci.group_paths(paths, idx_to_instance, idx_to_instance, combining_method="mean")
+    paths = ci.group_paths(
+        paths, idx_to_instance, idx_to_instance, combining_method="mean"
+    )
     paths = ci.filter_paths(paths, threshold=thre_layer)
     if paths is None or paths.empty:
         print(f"No paths with {nr_hop} hops above {thre_layer}")

@@ -14,19 +14,30 @@ Fork or clone it to start your own analysis. Status and plans: [docs/plan.md](do
 
 ## Quickstart
 
-Install Pixi (see [pixi.sh](https://pixi.sh) for Windows), then in a terminal:
+Install Pixi (see [pixi.sh](https://pixi.sh) for Windows), then:
 
-```bash
-git clone https://github.com/artxz/flyem-analysis-template.git
-cd flyem-analysis-template
-pixi install          # the environment, a few minutes the first time
-pixi run fetch-data   # male CNS data, about 90 MB
-pixi run lab          # Jupyter Lab
-```
+1. Clone the repository and set up `.env` **before anything else**. The repository
+   expects it: it holds your neuPrint token and any optional settings.
 
-Open `tutorials/00_setup.ipynb` to check everything, then `02_connectivity_matrices`.
-Tutorials `02`–`04` need nothing else. For `01`, `05` and the gallery, add a neuPrint token
-(next section).
+   ```bash
+   git clone https://github.com/artxz/flyem-analysis-template.git
+   cd flyem-analysis-template
+   cp .env.example .env   # Windows Command Prompt: copy .env.example .env
+   ```
+
+   Then get a token and paste it into `.env` (see [neuPrint token](#neuprint-token)).
+
+2. Install, download the data and start Jupyter:
+
+   ```bash
+   pixi install          # the environment, a few minutes the first time
+   pixi run smoke        # optional: checks the environment and your token in seconds
+   pixi run fetch-data   # male CNS data, about 90 MB
+   pixi run lab          # Jupyter Lab
+   ```
+
+Open `tutorials/00_setup.ipynb` to check everything, then work through the tutorials in
+order.
 
 > **Note:** the first data release is not published yet, so `fetch-data` has nothing to
 > download until it is. See [docs/plan.md](docs/plan.md), Phase 3.
@@ -35,9 +46,9 @@ Tutorials `02`–`04` need nothing else. For `01`, `05` and the gallery, add a n
 
 1. Sign in at [neuprint.janelia.org](https://neuprint.janelia.org) with a Google account
    and open **Account** to copy your token.
-2. Copy `.env.example` to `.env` and paste the token after
-   `NEUPRINT_APPLICATION_CREDENTIALS=`.
-3. Restart the notebook kernel.
+2. Paste it into `.env` after `NEUPRINT_APPLICATION_CREDENTIALS=` (copy `.env.example`
+   to `.env` first if you skipped step 1 above).
+3. Restart any running notebook kernel.
 
 `.env` is gitignored. The same token opens every dataset on the server.
 
@@ -76,7 +87,7 @@ the data loaders. Then, in Python:
 ```python
 from flyem_analysis_starter import data
 
-data.fetch_data("malecns_v1.0")        # once; checks hashes, skips files already there
+data.fetch_data("malecns_v1.0")  # once; checks hashes, skips files already there
 meta = data.load_meta("malecns_v1.0")
 inprop = data.load_inprop("malecns_v1.0")
 ```
@@ -156,11 +167,16 @@ a new release.
 ├── examples/paper_figs/         # gallery
 ├── deferred/                    # code waiting for missing dependencies
 ├── docs/                        # plan, glossary
-└── tests/
+├── tests/
+├── tools/                       # development scripts (notebook pair check)
+└── .github/workflows/           # CI: push checks, fresh clone, monthly cold download
 ```
 
 ## Troubleshooting
 
+- **First check:** `pixi run smoke` imports the full stack (neuprint, navis,
+  connectome_interpreter, torch, cloud-volume, flybrains) and runs one tiny neuPrint
+  query, so a broken environment or token shows up in seconds.
 - **A notebook cannot find a data file:** run `pixi run fetch-data`, or check
   `config.DATA_DIR` if you set `FLYEM_DATA_DIR`.
 - **`NeuprintConnectionError`:** the token is missing or wrong; see "neuPrint token".

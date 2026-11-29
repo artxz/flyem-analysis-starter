@@ -8,48 +8,46 @@ Changed here: caches and sources come from `config`, `plot_cns` became
 outline assets are new.
 """
 
+import datetime
+import logging
 import pickle
 import re
 import unicodedata
-from pathlib import Path
-import logging
-from typing import Any, Union
-import datetime
 import warnings
+from pathlib import Path
+from typing import Any
 
-import pandas as pd
-import numpy as np
-from IPython.display import Image, display
-import PIL
-from PIL import ImageChops, ImageDraw, ImageFont
-from matplotlib import font_manager
+import alphashape  # make alpha shape
+import cloudvolume as cv
 import matplotlib.pyplot as plt
+import navis
+import navis.interfaces.neuprint as neu
+import numpy as np
+import pandas as pd
+import PIL
+import plotly.colors as po
+import plotly.express as px
+import plotly.graph_objects as go
+from IPython.display import Image, display
+from matplotlib import font_manager
 from matplotlib import patches as mpl_patches
 from matplotlib import path as mpl_path
 from matplotlib.figure import Figure as MplFigure
-from sklearn.decomposition import PCA
-from scipy.spatial.transform import Rotation as scipy_R # define rotation matrix
-import alphashape #make alpha shape
-
-import plotly.graph_objects as go
-import plotly.express as px
-import plotly.colors as po
-
 from neuprint import NeuronCriteria as NC
-import navis
-import navis.interfaces.neuprint as neu
-import cloudvolume as cv
+from PIL import ImageChops, ImageDraw, ImageFont
+from scipy.spatial.transform import Rotation as scipy_R  # define rotation matrix
+from sklearn.decomposition import PCA
 
 from .. import config
 from ..neuprint_client import _resolve as _resolve_dataset
 from ..neuprint_client import get_client
-from .ng_view import NG_View
 from . import roi_assets
+from .ng_view import NG_View
 
-logging.getLogger('navis').setLevel(logging.WARN)
+logging.getLogger("navis").setLevel(logging.WARN)
 
 
-def _dataset_cache_dir(kind:str) -> Path:
+def _dataset_cache_dir(kind: str) -> Path:
     """Return `CACHE_DIR/<kind>/<dataset tag>` for the dataset neuPrint queries go to.
 
     The dataset is the current default neuPrint client's, if one exists, and
@@ -65,8 +63,6 @@ def _dataset_cache_dir(kind:str) -> Path:
     except Exception:  # no default client yet
         server, dataset = _resolve_dataset(None, None)
     return config.CACHE_DIR / kind / config.dataset_tag(dataset, server)
-
-
 
 
 def slugify(value, to_lower=True, allow_unicode=False):
@@ -93,10 +89,8 @@ def slugify(value, to_lower=True, allow_unicode=False):
         value = value.lower()
     return re.sub(r"[-\s]+", "-", value)
 
-def get_synapses(
-    body_id:int
-  , ignore_cache:bool=False
-) -> pd.DataFrame:
+
+def get_synapses(body_id: int, ignore_cache: bool = False) -> pd.DataFrame:
     """
     Retrieve synapses for neuron.
 
@@ -119,19 +113,16 @@ def get_synapses(
     cachedir.mkdir(parents=True, exist_ok=True)
     syn_file = cachedir / f"sy_{body_id}.pickle"
     if not ignore_cache and syn_file.is_file():
-        with syn_file.open('rb') as syn_fh:
+        with syn_file.open("rb") as syn_fh:
             syns = pickle.load(syn_fh)
     else:
         syns = neu.fetch_synapses(NC(bodyId=body_id), client=get_client())
-        with syn_file.open('wb') as syn_fh:
+        with syn_file.open("wb") as syn_fh:
             pickle.dump(syns, syn_fh)
     return syns
 
 
-def get_skeleton(
-    body_id:int
-  , ignore_cache:bool=False
-) -> neu.NeuronList:
+def get_skeleton(body_id: int, ignore_cache: bool = False) -> neu.NeuronList:
     """
     Get a skeleton for a neuron.
 
@@ -156,22 +147,19 @@ def get_skeleton(
     cachedir.mkdir(parents=True, exist_ok=True)
     skel_file = cachedir / f"sk_{body_id}.pickle"
     if not ignore_cache and skel_file.is_file():
-        with skel_file.open('rb') as skel_fh:
+        with skel_file.open("rb") as skel_fh:
             skel = pickle.load(skel_fh)
     else:
         try:
             skel = neu.fetch_skeletons(NC(bodyId=body_id), client=get_client())
-            with skel_file.open('wb') as skel_fh:
+            with skel_file.open("wb") as skel_fh:
                 pickle.dump(skel, skel_fh)
         except ValueError:
             skel = None
     return skel
 
 
-def get_skeletons(
-    body_ids:list[int]
-  , ignore_cache:bool=False
-) -> navis.NeuronList:
+def get_skeletons(body_ids: list[int], ignore_cache: bool = False) -> navis.NeuronList:
     """
     Get skeletons for a list of neurons.
 
@@ -198,10 +186,7 @@ def get_skeletons(
 
 
 def get_mesh(
-    body_id:int
-  , ignore_cache:bool=False
-  , lod:int=2
-  , save_cache:bool=True
+    body_id: int, ignore_cache: bool = False, lod: int = 2, save_cache: bool = True
 ) -> navis.NeuronList:
     """
     Retrieve mesh for neuron.
@@ -234,29 +219,32 @@ def get_mesh(
     """
 
     cachedir = _dataset_cache_dir("meshes")
-    mesh_fn = cachedir / (f"ms_{body_id}.pickle" if lod is None else f"ms_{body_id}_lod{lod}.pickle")
+    mesh_fn = cachedir / (
+        f"ms_{body_id}.pickle" if lod is None else f"ms_{body_id}_lod{lod}.pickle"
+    )
     if not ignore_cache and mesh_fn.is_file():
-        with mesh_fn.open('rb') as mesh_fh:
+        with mesh_fn.open("rb") as mesh_fh:
             mesh = pickle.load(mesh_fh)
     else:
         ## FIXME(@floesche): remove SEGMENTATION_SOURCE in the future
         mesh = neu.fetch_mesh_neuron(
-            NC(bodyId=body_id)
-          , seg_source=config.SEGMENTATION_SOURCE
-          , lod=lod
-          , client=get_client())
+            NC(bodyId=body_id),
+            seg_source=config.SEGMENTATION_SOURCE,
+            lod=lod,
+            client=get_client(),
+        )
         if save_cache:
             cachedir.mkdir(parents=True, exist_ok=True)
-            with mesh_fn.open('wb') as mesh_fh:
+            with mesh_fn.open("wb") as mesh_fh:
                 pickle.dump(mesh, mesh_fh)
     return mesh
 
 
 def get_meshes(
-    body_ids:list[int]
-  , ignore_cache:bool=False
-  , lod:int=2
-  , save_cache:bool=True
+    body_ids: list[int],
+    ignore_cache: bool = False,
+    lod: int = 2,
+    save_cache: bool = True,
 ) -> navis.NeuronList:
     """
     Retrieve mesh for list of neurons.
@@ -284,15 +272,14 @@ def get_meshes(
     """
     meshes = []
     for body_id in body_ids:
-        mesh = get_mesh(body_id, ignore_cache=ignore_cache, lod=lod, save_cache=save_cache)
+        mesh = get_mesh(
+            body_id, ignore_cache=ignore_cache, lod=lod, save_cache=save_cache
+        )
         meshes.append(mesh)
     return meshes
 
 
-def get_roi(
-    roi_name:str
-  , ignore_cache:bool=False
-):
+def get_roi(roi_name: str, ignore_cache: bool = False):
     """
     Retrieve ROI.
 
@@ -317,16 +304,16 @@ def get_roi(
     cachedir.mkdir(parents=True, exist_ok=True)
     roi_fn = cachedir / f"roi_{slugify(roi_name)}.pickle"
     if not ignore_cache and roi_fn.is_file():
-        with roi_fn.open('rb') as roi_fh:
+        with roi_fn.open("rb") as roi_fh:
             roi = pickle.load(roi_fh)
     else:
         roi = neu.fetch_roi(roi_name, client=get_client())
-        with roi_fn.open('wb') as roi_fh:
+        with roi_fn.open("wb") as roi_fh:
             pickle.dump(roi, roi_fh)
     return roi
 
 
-def calc_orient(skeleton:pd.DataFrame) -> list[list[float]]:
+def calc_orient(skeleton: pd.DataFrame) -> list[list[float]]:
     """
     Calculate ideal camera orientations for a Neuron.
 
@@ -347,32 +334,29 @@ def calc_orient(skeleton:pd.DataFrame) -> list[list[float]]:
     if len(skeleton[0].edge_coords) == 0:
         return []
     dim_ed = skeleton[0].edge_coords.shape
-    etg = skeleton[0].edge_coords.reshape(dim_ed[0]*dim_ed[1], dim_ed[2])
-    etg = np.unique(etg, axis=0) # remove duplicates
+    etg = skeleton[0].edge_coords.reshape(dim_ed[0] * dim_ed[1], dim_ed[2])
+    etg = np.unique(etg, axis=0)  # remove duplicates
     et_mn = etg.mean(axis=0)
-    et_norm = etg-et_mn
+    et_norm = etg - et_mn
     pca = PCA(n_components=2)
     pca.fit(et_norm)
     orient = pca.components_
-    orient = np.append(
-        orient
-      , [np.cross(orient[0], orient[1])]
-      , axis=0)
+    orient = np.append(orient, [np.cross(orient[0], orient[1])], axis=0)
     return orient
 
 
 def group_plotter(
-    body_ids:list[int]
-  , colors:list[tuple[int]]=None
-  , plot_roi:str=None
-  , shadow_rois:list[str]=None
-  , prune_roi:str=None
-  , camera_distance:float=2.0
-  , ignore_cache:bool=False
-  , plot_synapses:bool=True
-  , plot_skeleton:bool=True
-  , plot_mesh:bool=False
-  , view:NG_View=NG_View.SVD
+    body_ids: list[int],
+    colors: list[tuple[int]] = None,
+    plot_roi: str = None,
+    shadow_rois: list[str] = None,
+    prune_roi: str = None,
+    camera_distance: float = 2.0,
+    ignore_cache: bool = False,
+    plot_synapses: bool = True,
+    plot_skeleton: bool = True,
+    plot_mesh: bool = False,
+    view: NG_View = NG_View.SVD,
 ) -> go.Figure:
     """
     Plot a group of neurons.
@@ -411,15 +395,16 @@ def group_plotter(
         Plotly figure with the skeleton and synapses for all the body IDs. The layout is reasonable
         for this application and differs from the plotly default.
     """
-    allowed_s_roi = ['ME(R)', 'LO(R)', 'LOP(R)']
-    assert shadow_rois is None or set(shadow_rois) <= set(allowed_s_roi)\
-      , f"List of shadow ROIs ({shadow_rois}) is different from  allowed ROIs: {allowed_s_roi}."
+    allowed_s_roi = ["ME(R)", "LO(R)", "LOP(R)"]
+    assert shadow_rois is None or set(shadow_rois) <= set(allowed_s_roi), (
+        f"List of shadow ROIs ({shadow_rois}) is different from  allowed ROIs: {allowed_s_roi}."
+    )
 
     fig = go.Figure()
     if not colors:
         colors = [po.hex_to_rgb(col) for col in px.colors.qualitative.Light24]
         colors = colors * int(np.ceil(len(body_ids) / len(colors)))
-        colors = [ tuple([cval / 255 for cval in col]) + (1,) for col in colors]
+        colors = [tuple([cval / 255 for cval in col]) + (1,) for col in colors]
     if plot_roi:
         roi = get_roi(plot_roi, ignore_cache=ignore_cache)
         f_roi = navis.plot3d(roi, inline=False)
@@ -427,15 +412,20 @@ def group_plotter(
     if shadow_rois:
         for roi in shadow_rois:
             s_roi_layer_m, _ = get_shadow_roi_layers(roi, ignore_cache=ignore_cache)
-            f_roi = navis.plot3d(s_roi_layer_m
-                , color=['gray']*10
-                , alpha=0.4, inline=False)
+            f_roi = navis.plot3d(
+                s_roi_layer_m, color=["gray"] * 10, alpha=0.4, inline=False
+            )
             for l_mesh in f_roi.data:
                 fig.add_trace(l_mesh)
-            _ , s_roi_b = get_shadow_roi(roi, ignore_cache=ignore_cache)
+            _, s_roi_b = get_shadow_roi(roi, ignore_cache=ignore_cache)
             fig.add_trace(
-                go.Scatter3d(x=s_roi_b[:,0], y=s_roi_b[:,1], z=s_roi_b[:,2]
-              , mode='lines', line={'color':'gray', 'width':3})
+                go.Scatter3d(
+                    x=s_roi_b[:, 0],
+                    y=s_roi_b[:, 1],
+                    z=s_roi_b[:, 2],
+                    mode="lines",
+                    line={"color": "gray", "width": 3},
+                )
             )
     p_roi = None
     if prune_roi and prune_roi != "slice":
@@ -448,12 +438,14 @@ def group_plotter(
         if body_id is None:
             continue
         skel = get_skeleton(body_id=body_id, ignore_cache=ignore_cache)
-        if skel is None or skel.empty or len(skel.nodes)==0:
+        if skel is None or skel.empty or len(skel.nodes) == 0:
             warnings.warn(
-                f"Neuron with Body ID {body_id} does not have a skeleton. Skipping cell.")
+                f"Neuron with Body ID {body_id} does not have a skeleton. Skipping cell.",
+                stacklevel=2,
+            )
             continue
         if plot_synapses:
-            syns  = get_synapses(body_id=body_id, ignore_cache=ignore_cache)
+            syns = get_synapses(body_id=body_id, ignore_cache=ignore_cache)
         if plot_mesh:
             mesh = get_mesh(body_id=body_id, ignore_cache=ignore_cache)
         if prune_roi == "slice":
@@ -465,22 +457,25 @@ def group_plotter(
             d2 = vt2 @ vn
             # get the cross section of a neuron
             if plot_skeleton:
-                ind_ske_in = skel[0]\
-                    .nodes[['x','y','z']]\
+                ind_ske_in = (
+                    skel[0]
+                    .nodes[["x", "y", "z"]]
                     .apply(lambda row: row @ vn > d1 and row @ vn < d2, axis=1)
-                skel = navis\
-                    .subset_neuron(skel[0], ind_ske_in.values, inplace=False)
+                )
+                skel = navis.subset_neuron(skel[0], ind_ske_in.values, inplace=False)
             if plot_mesh:
-                msh_v = pd.DataFrame(mesh[0].vertices, columns=['x', 'y', 'z'])
+                msh_v = pd.DataFrame(mesh[0].vertices, columns=["x", "y", "z"])
                 ind_msh_in = msh_v.apply(
-                    lambda row: row @ vn > d1 and row @ vn < d2
-                  , axis=1
+                    lambda row: row @ vn > d1 and row @ vn < d2, axis=1
                 )
                 mesh = navis.subset_neuron(mesh[0], ind_msh_in.values, inplace=False)
             if plot_synapses:
                 syns_in = syns.apply(
-                    lambda row: row[['x', 'y', 'z']] @ vn > d1 and row[['x', 'y', 'z']] @ vn < d2
-                  , axis =1
+                    lambda row: (
+                        row[["x", "y", "z"]] @ vn > d1
+                        and row[["x", "y", "z"]] @ vn < d2
+                    ),
+                    axis=1,
                 )
                 syns = syns[syns_in]
         elif prune_roi:
@@ -488,110 +483,125 @@ def group_plotter(
                 skel = navis.in_volume(skel, p_roi)
             if plot_synapses:
                 syns = syns[navis.in_volume(syns, p_roi)]
-        if len(skel.nodes)==0:
+        if len(skel.nodes) == 0:
             continue
         if colors and idx < len(colors):
             col = colors[idx]
         else:
-            col = (0.5, 0.5, 0.5, 0.7) # Gray
-        if len(skel.nodes)>0 and len(ori)==0:
-            if view==NG_View.SVD:
+            col = (0.5, 0.5, 0.5, 0.7)  # Gray
+        if len(skel.nodes) > 0 and len(ori) == 0:
+            if view == NG_View.SVD:
                 ori = calc_orient(skel)
             else:
-                #r = scipy_r.from_quat(view.orientation)
-                #ori = r.as_matrix()
+                # r = scipy_r.from_quat(view.orientation)
+                # ori = r.as_matrix()
                 # FIXME(@floesche): use non-static view.
-                ori = [[-4, 3, -4], [0, 0, 0], [31304.951684997053, 62609.90336999411, 0.0]]
-        col_st = f'rgba({int(col[0]*255)},{int(col[1]*255)},{int(col[2]*255)},{col[3]})'
+                ori = [
+                    [-4, 3, -4],
+                    [0, 0, 0],
+                    [31304.951684997053, 62609.90336999411, 0.0],
+                ]
+        col_st = f"rgba({int(col[0] * 255)},{int(col[1] * 255)},{int(col[2] * 255)},{col[3]})"
         if plot_skeleton:
             fig_skel = navis.plot3d(skel, inline=False, color=col[0:4])
             if fig_skel.data:
                 fig_skel.data[0].hovertemplate = f"body_id: {body_id}<extra></extra>"
-                fig_skel.data[0].name=f"ID {body_id}"
-                fig_skel.data[0].legendgroup=idx
-                fig_skel.data[0].line.color=col_st
+                fig_skel.data[0].name = f"ID {body_id}"
+                fig_skel.data[0].legendgroup = idx
+                fig_skel.data[0].line.color = col_st
                 fig.add_trace(fig_skel.data[0])
         if plot_mesh:
             fig_mesh = navis.plot3d(mesh, inline=False, color=col[0:4])
             if fig_mesh.data:
                 fig.add_trace(fig_mesh.data[0])
         if plot_synapses:
-            fig.add_trace(go.Scatter3d(
-                x=syns['x'], y=syns['y'], z=syns['z'],
-                customdata=syns['bodyId'],
-                legendgroup=idx,
-                name=f"{body_id}",
-                mode='markers',
-                showlegend=False,
-                hovertemplate = 'body_id: %{customdata}<extra></extra>',
-                marker = {
-                    "size":1.5,
-                    "color": f"rgba(5,5,5,{col[3]})",
-                    "line": {
-                        "width":.5
-                        , "color": col_st}
-                }
-            ))
-    zoom = 2.0/camera_distance
+            fig.add_trace(
+                go.Scatter3d(
+                    x=syns["x"],
+                    y=syns["y"],
+                    z=syns["z"],
+                    customdata=syns["bodyId"],
+                    legendgroup=idx,
+                    name=f"{body_id}",
+                    mode="markers",
+                    showlegend=False,
+                    hovertemplate="body_id: %{customdata}<extra></extra>",
+                    marker={
+                        "size": 1.5,
+                        "color": f"rgba(5,5,5,{col[3]})",
+                        "line": {"width": 0.5, "color": col_st},
+                    },
+                )
+            )
+    zoom = 2.0 / camera_distance
     if len(ori) > 0:
         fig.update_scenes(
             camera={
-                "up": {"x":ori[0][0], "y":ori[0][1], "z":ori[0][2]}
-              , "eye": {
-                    "x":ori[2][0]*camera_distance
-                  , "y":ori[2][1]*camera_distance
-                  , "z":ori[2][2]*camera_distance}
-              , "center": {"x":0, "y":0, "z":0}
-              , "projection": {"type": "orthographic"}}
-            )
+                "up": {"x": ori[0][0], "y": ori[0][1], "z": ori[0][2]},
+                "eye": {
+                    "x": ori[2][0] * camera_distance,
+                    "y": ori[2][1] * camera_distance,
+                    "z": ori[2][2] * camera_distance,
+                },
+                "center": {"x": 0, "y": 0, "z": 0},
+                "projection": {"type": "orthographic"},
+            }
+        )
     fig.update_layout(
-        margin={'l':0, 'r':0, 'b':0, 't':20}
-      , showlegend=True
-      , scene = {
+        margin={"l": 0, "r": 0, "b": 0, "t": 20},
+        showlegend=True,
+        scene={
             # "aspectmode": "manual",
             # "aspectratio": {'x': 1, 'y': 1, 'z':1},
-            "xaxis" : {
-                "showgrid": False
-              , "gridcolor": 'rgba(0,0,0,0)'
-              , "showbackground": False
-              , "visible": False}
-          , "yaxis" : {
-                "showgrid": False
-              , "gridcolor": 'rgba(0,0,0,0)'
-              , "showbackground": False
-              , "visible": False}
-          , "zaxis" : {
-                "showgrid":False
-              , "gridcolor": 'rgba(0,0,0,0)'
-              , "showbackground":False
-              , "visible":False}
-          , 'aspectmode': 'cube'   # TODO: figure out why this doesn't work on large plots
-          , 'aspectratio': {"x":zoom, "y":zoom, "z":zoom}    # TODO: figure out why this
-                                                             # doesn't work when ROIs are plotted
-    })
-    if prune_roi == 'slice':
+            "xaxis": {
+                "showgrid": False,
+                "gridcolor": "rgba(0,0,0,0)",
+                "showbackground": False,
+                "visible": False,
+            },
+            "yaxis": {
+                "showgrid": False,
+                "gridcolor": "rgba(0,0,0,0)",
+                "showbackground": False,
+                "visible": False,
+            },
+            "zaxis": {
+                "showgrid": False,
+                "gridcolor": "rgba(0,0,0,0)",
+                "showbackground": False,
+                "visible": False,
+            },
+            "aspectmode": "cube",  # TODO: figure out why this doesn't work on large plots
+            "aspectratio": {
+                "x": zoom,
+                "y": zoom,
+                "z": zoom,
+            },  # TODO: figure out why this
+            # doesn't work when ROIs are plotted
+        },
+    )
+    if prune_roi == "slice":
         fig.update_layout(
-            scene = {
-                "xaxis" : {
-                    "autorange": False
-                  , "range": [5400, 46000] # [5437.458372673634, 45525.45722734322]
-                }
-              , "yaxis" : {
-                    "autorange": False
-                  , "range": [23000, 42000] #[23135.281677246094, 41176.317932128906]
-                }
-              , "zaxis" : {
-                    "autorange": False
-                  , "range":[23500, 43500] #[22801.495262524946, 43050.66538977197]
-                }
+            scene={
+                "xaxis": {
+                    "autorange": False,
+                    "range": [5400, 46000],  # [5437.458372673634, 45525.45722734322]
+                },
+                "yaxis": {
+                    "autorange": False,
+                    "range": [23000, 42000],  # [23135.281677246094, 41176.317932128906]
+                },
+                "zaxis": {
+                    "autorange": False,
+                    "range": [23500, 43500],  # [22801.495262524946, 43050.66538977197]
+                },
             }
         )
     return fig
 
 
 def get_shadow_roi_layers(
-    roi_str:str
-  , ignore_cache:bool=False
+    roi_str: str, ignore_cache: bool = False
 ) -> tuple[list[navis.Volume], list[np.ndarray]]:
     """
     Get rough estimates of slices and boundaries for the layers in one of the 3 OL neuropils
@@ -616,63 +626,62 @@ def get_shadow_roi_layers(
         a list of numpy arrays that contain 3D points representing the outline around layers.
     """
     # load layer meshes and slice them
-    vn = np.array([1, 2, 0]) # normal vector
-    vn = vn / np.linalg.norm(vn) # normalize
-    vt1 = np.array([20e3, 40e3, 35e3]) * 0.85 # translation vector
-    if roi_str == 'ME(R)':
+    vn = np.array([1, 2, 0])  # normal vector
+    vn = vn / np.linalg.norm(vn)  # normalize
+    vt1 = np.array([20e3, 40e3, 35e3]) * 0.85  # translation vector
+    if roi_str == "ME(R)":
         layer = [None] * 10
         layer_sec = [None] * 10
         layer_m = [None] * 10
         layer_bd = [None] * 10
         # selected layers
-        for i in [1,3,5,7,9]:
-            layer[i-1] = get_roi(
-                f'ME_R_layer_{i:02d}'
-              , ignore_cache=ignore_cache)   # load layer meshes with a constructed variable name
-            layer_sec[i-1] = layer[i-1].section(vn, vt1)
-            layer_sec[i-1] = pd.DataFrame(
-                layer_sec[i-1].vertices
-              , columns=['x','y','z'])  # convert TrackedArray to dataframe
-            pts = layer_sec[i-1].values
-            layer_m[i-1], layer_bd[i-1] = alpha_plane(pts, vn, alpha=0.0004)
-    elif roi_str == 'LO(R)':
+        for i in [1, 3, 5, 7, 9]:
+            layer[i - 1] = get_roi(
+                f"ME_R_layer_{i:02d}", ignore_cache=ignore_cache
+            )  # load layer meshes with a constructed variable name
+            layer_sec[i - 1] = layer[i - 1].section(vn, vt1)
+            layer_sec[i - 1] = pd.DataFrame(
+                layer_sec[i - 1].vertices, columns=["x", "y", "z"]
+            )  # convert TrackedArray to dataframe
+            pts = layer_sec[i - 1].values
+            layer_m[i - 1], layer_bd[i - 1] = alpha_plane(pts, vn, alpha=0.0004)
+    elif roi_str == "LO(R)":
         layer = [None] * 7
         layer_sec = [None] * 7
         layer_m = [None] * 7
         layer_bd = [None] * 7
         # selected layers
-        for i in [1,3,5,7]:
-            layer[i-1] = get_roi(
-                f'LO_R_layer_{i}'
-              , ignore_cache=ignore_cache) # load layer meshes with a constructed variable name
-            layer_sec[i-1] = layer[i-1].section(vn, vt1)
-            layer_sec[i-1] = pd.DataFrame(
-                layer_sec[i-1].vertices
-              , columns=['x','y','z'])  # convert TrackedArray to dataframe
-            pts = layer_sec[i-1].values
-            layer_m[i-1], layer_bd[i-1] = alpha_plane(pts, vn, alpha=0.0004)
-    elif roi_str == 'LOP(R)':
+        for i in [1, 3, 5, 7]:
+            layer[i - 1] = get_roi(
+                f"LO_R_layer_{i}", ignore_cache=ignore_cache
+            )  # load layer meshes with a constructed variable name
+            layer_sec[i - 1] = layer[i - 1].section(vn, vt1)
+            layer_sec[i - 1] = pd.DataFrame(
+                layer_sec[i - 1].vertices, columns=["x", "y", "z"]
+            )  # convert TrackedArray to dataframe
+            pts = layer_sec[i - 1].values
+            layer_m[i - 1], layer_bd[i - 1] = alpha_plane(pts, vn, alpha=0.0004)
+    elif roi_str == "LOP(R)":
         layer = [None] * 4
         layer_sec = [None] * 4
         layer_m = [None] * 4
         layer_bd = [None] * 4
         # selected layers
-        for i in [1,3]:
-            layer[i-1] = get_roi(
-                f'LOP_R_layer_{i}'
-              , ignore_cache=ignore_cache) # load layer meshes with a constructed variable name
-            layer_sec[i-1] = layer[i-1].section(vn, vt1)
-            layer_sec[i-1] = pd.DataFrame(
-                layer_sec[i-1].vertices
-              , columns=['x','y','z'])  # convert TrackedArray to dataframe
-            pts = layer_sec[i-1].values
-            layer_m[i-1], layer_bd[i-1] = alpha_plane(pts, vn, alpha=0.0004)
+        for i in [1, 3]:
+            layer[i - 1] = get_roi(
+                f"LOP_R_layer_{i}", ignore_cache=ignore_cache
+            )  # load layer meshes with a constructed variable name
+            layer_sec[i - 1] = layer[i - 1].section(vn, vt1)
+            layer_sec[i - 1] = pd.DataFrame(
+                layer_sec[i - 1].vertices, columns=["x", "y", "z"]
+            )  # convert TrackedArray to dataframe
+            pts = layer_sec[i - 1].values
+            layer_m[i - 1], layer_bd[i - 1] = alpha_plane(pts, vn, alpha=0.0004)
     return layer_m, layer_bd
 
 
 def get_shadow_roi(
-    roi_str:str
-  , ignore_cache:bool=False
+    roi_str: str, ignore_cache: bool = False
 ) -> tuple[navis.Volume, np.ndarray]:
     """
     Get rough estimates of slices and boundaries for one of the 3 OL neuropils at a fixed location.
@@ -696,22 +705,23 @@ def get_shadow_roi(
     bd : np.ndarray
         a numpy arrays that contain 3D points representing the outline around the neuropil.
     """
-    vn = np.array([1, 2, 0]) # normal vector
-    vn = vn / np.linalg.norm(vn) # normalize
-    vt1 = np.array([20e3, 40e3, 35e3]) * 0.85 # translation vector
+    vn = np.array([1, 2, 0])  # normal vector
+    vn = vn / np.linalg.norm(vn)  # normalize
+    vt1 = np.array([20e3, 40e3, 35e3]) * 0.85  # translation vector
     bound = get_roi(roi_str, ignore_cache=ignore_cache)
     sec = bound.section(vn, vt1)
     # convert TrackedArray to dataframe
-    sec = pd.DataFrame(sec.vertices, columns=['x','y','z'])
+    sec = pd.DataFrame(sec.vertices, columns=["x", "y", "z"])
     m, bd = alpha_plane(sec.values, vn, alpha=0.0004)
     return m, bd
 
 
 def show_figure(
-    fig:go.Figure
-  , width:int=1200, height:int=800
-  , static:bool=False
-  , showlegend:bool=True
+    fig: go.Figure,
+    width: int = 1200,
+    height: int = 800,
+    static: bool = False,
+    showlegend: bool = True,
 ) -> None:
     """
     Outputs figure either as dynamic (default) or static image
@@ -731,30 +741,25 @@ def show_figure(
     """
     fig.update_layout(showlegend=showlegend)
     if static:
-        img_bytes = fig.to_image(
-            format="png"
-          , width=width, height=height
-          , scale=1)
+        img_bytes = fig.to_image(format="png", width=width, height=height, scale=1)
         display(Image(img_bytes))
     else:
-        fig.update_layout(
-            width=width,
-            height=height
-        )
-        fig.show(config={"displayModeBar":False})
+        fig.update_layout(width=width, height=height)
+        fig.show(config={"displayModeBar": False})
 
 
 def save_figure(
-    fig:go.Figure|MplFigure
-  , path:str|Path
-  , width:int=1200, height:int=800
-  , scale:float=1
-  , dpi:int=300
-  , showlegend:bool=False
-  , bg_color:str|None=None
-  , replace:bool=True
-  , tight:bool=True
-  , **save_kws:Any
+    fig: go.Figure | MplFigure,
+    path: str | Path,
+    width: int = 1200,
+    height: int = 800,
+    scale: float = 1,
+    dpi: int = 300,
+    showlegend: bool = False,
+    bg_color: str | None = None,
+    replace: bool = True,
+    tight: bool = True,
+    **save_kws: Any,
 ) -> Path:
     """
     Save a plotly or matplotlib figure to an image file at an explicit path.
@@ -817,11 +822,13 @@ def save_figure(
     if path is None:
         raise ValueError(
             "`path` is required: pass the full output path including the file extension"
-            ", e.g. 'results/cell_gallery/lc10a.png'.")
+            ", e.g. 'results/cell_gallery/lc10a.png'."
+        )
     img_fn = Path(path)
     if not img_fn.suffix:
         raise ValueError(
-            f"`path` needs a file extension to select the output format, got '{img_fn}'.")
+            f"`path` needs a file extension to select the output format, got '{img_fn}'."
+        )
 
     img_fn.parent.mkdir(parents=True, exist_ok=True)
     if img_fn.exists() and not replace:
@@ -836,44 +843,42 @@ def save_figure(
                 legend = axis.get_legend()
                 if legend is not None:
                     legend.remove()
-        save_kws.setdefault('bbox_inches', 'tight' if tight else None)
+        save_kws.setdefault("bbox_inches", "tight" if tight else None)
         if bg_color is None:
-            save_kws.setdefault('transparent', True)
+            save_kws.setdefault("transparent", True)
         else:
-            save_kws.setdefault('facecolor', bg_color)
-            save_kws.setdefault('edgecolor', 'none')
+            save_kws.setdefault("facecolor", bg_color)
+            save_kws.setdefault("edgecolor", "none")
         fig.savefig(img_fn, dpi=dpi, **save_kws)
-    elif hasattr(fig, 'write_image'):
+    elif hasattr(fig, "write_image"):
         fig.update_layout(
-            showlegend=showlegend
-          , paper_bgcolor='rgba(0,0,0,0)' if bg_color is None else bg_color
-          , plot_bgcolor='rgba(0,0,0,0)' if bg_color is None else bg_color
+            showlegend=showlegend,
+            paper_bgcolor="rgba(0,0,0,0)" if bg_color is None else bg_color,
+            plot_bgcolor="rgba(0,0,0,0)" if bg_color is None else bg_color,
         )
-        fig.write_image(
-            img_fn
-          , width=width, height=height
-          , scale=scale
-          , **save_kws)
+        fig.write_image(img_fn, width=width, height=height, scale=scale, **save_kws)
     else:
         raise TypeError(
-            f"`fig` must be a plotly or matplotlib figure, got {type(fig).__name__}.")
+            f"`fig` must be a plotly or matplotlib figure, got {type(fig).__name__}."
+        )
     return img_fn
 
 
 _anterior_font = None
 
 
-_RASTER_SUFFIXES = {'.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff'}
+_RASTER_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 
 
 def save_figure_anterior(
-    fig:go.Figure|MplFigure
-  , path:str|Path
-  , label:str|None=None
-  , width:int=1523, height:int=850
-  , dpi:int=300
-  , pad:int=12
-  , font_size:int=22
+    fig: go.Figure | MplFigure,
+    path: str | Path,
+    label: str | None = None,
+    width: int = 1523,
+    height: int = 850,
+    dpi: int = 300,
+    pad: int = 12,
+    font_size: int = 22,
 ) -> Path:
     """
     Save an anterior-view figure as a tight, pixel-trimmed raster image.
@@ -918,29 +923,42 @@ def save_figure_anterior(
     if suffix not in _RASTER_SUFFIXES:
         raise ValueError(
             f"`save_figure_anterior` trims and labels pixels, so it needs a raster "
-            f"format, got '{suffix}'. Use `save_figure()` for vector output.")
+            f"format, got '{suffix}'. Use `save_figure()` for vector output."
+        )
 
     # `bg_color='white'` is load-bearing, not cosmetic: the trim below locates the
     # content by diffing against a white image, so `save_figure`'s transparent default
     # would flatten to black and defeat the crop.
     img_fn = save_figure(
-        fig, path=path
-      , width=width, height=height
-      , dpi=dpi
-      , bg_color='white'
-      , replace=True)
+        fig,
+        path=path,
+        width=width,
+        height=height,
+        dpi=dpi,
+        bg_color="white",
+        replace=True,
+    )
 
     im = PIL.Image.open(img_fn).convert("RGB")
-    bbox = ImageChops.difference(im, PIL.Image.new("RGB", im.size, (255, 255, 255))).getbbox()
+    bbox = ImageChops.difference(
+        im, PIL.Image.new("RGB", im.size, (255, 255, 255))
+    ).getbbox()
     if bbox:
-        l, t, r, b = bbox
-        im = im.crop((
-            max(0, l - pad), max(0, t - pad)
-          , min(im.width, r + pad), min(im.height, b + pad)))
+        left, top, right, bottom = bbox
+        im = im.crop(
+            (
+                max(0, left - pad),
+                max(0, top - pad),
+                min(im.width, right + pad),
+                min(im.height, bottom + pad),
+            )
+        )
     if label:
         global _anterior_font
         if _anterior_font is None or _anterior_font.size != font_size:
-            _anterior_font = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), font_size)
+            _anterior_font = ImageFont.truetype(
+                font_manager.findfont("DejaVu Sans"), font_size
+            )
         draw = ImageDraw.Draw(im)
         tw = draw.textlength(label, font=_anterior_font)
         draw.text((im.width - tw - 10, 8), label, fill=(0, 0, 0), font=_anterior_font)
@@ -949,10 +967,8 @@ def save_figure_anterior(
 
 
 def alpha_plane(
-    pts:np.ndarray
-  , vn:np.ndarray
-  , alpha:float=0.001
-) -> Union[navis.Volume, np.ndarray]:
+    pts: np.ndarray, vn: np.ndarray, alpha: float = 0.001
+) -> navis.Volume | np.ndarray:
     """
     Make an alpha shape plane from a point set on a plane in 3D.
 
@@ -978,12 +994,12 @@ def alpha_plane(
 
     # define rotation to rotate the point to be in the plane parallel to the xy plane
     rot_mat = scipy_R.from_rotvec(
-        np.cross(vn, np.array([0,0,1])) * np.arccos(vn @ np.array([0,0,1]))
+        np.cross(vn, np.array([0, 0, 1])) * np.arccos(vn @ np.array([0, 0, 1]))
     )
 
-    pts_rot = rot_mat.apply(pts) # rotate the points
-    offset = np.mean(pts_rot[:,2]) # mean of the last column (z coord) as offset
-    pts_rot = np.delete(pts_rot, 2, 1) # romove the last column
+    pts_rot = rot_mat.apply(pts)  # rotate the points
+    offset = np.mean(pts_rot[:, 2])  # mean of the last column (z coord) as offset
+    pts_rot = np.delete(pts_rot, 2, 1)  # romove the last column
 
     # https://alphashape.readthedocs.io/en/latest/alphashape.html
     ss = alphashape.alphasimplices(pts_rot)
@@ -998,12 +1014,16 @@ def alpha_plane(
     m = navis.Volume(vertices=pts, faces=ind)
 
     # get the boundary points
-    alpha_shape = alphashape.alphashape(pts_rot, alpha) # alpha shape with alpha = 0.001
-    alpha_shape_ext = np.array(alpha_shape.exterior.coords) # points on the boundary
+    alpha_shape = alphashape.alphashape(
+        pts_rot, alpha
+    )  # alpha shape with alpha = 0.001
+    alpha_shape_ext = np.array(alpha_shape.exterior.coords)  # points on the boundary
 
     # add z coordinate  to alpha_shape_pts
-    alpha_shape_pts = np.hstack((alpha_shape_ext, np.ones((alpha_shape_ext.shape[0],1))))
-    alpha_shape_pts[:,2] = alpha_shape_pts[:,2] + offset # add offset
+    alpha_shape_pts = np.hstack(
+        (alpha_shape_ext, np.ones((alpha_shape_ext.shape[0], 1)))
+    )
+    alpha_shape_pts[:, 2] = alpha_shape_pts[:, 2] + offset  # add offset
     # rotate back to 3d
     alpha_shape_pts = rot_mat.apply(alpha_shape_pts, inverse=True)
 
@@ -1027,7 +1047,7 @@ CNS_RANGE_Z = (10000, 43000)
 # Defaults for the pre-built ROI backdrops (see `plotting.roi_assets`). `brain` is the
 # central brain plus both optic lobes -- the whole-CNS framing these plotters use;
 # `cb` is the central brain alone, matching upstream visualpathways' published panels.
-_OUTLINE_REGION = 'brain'
+_OUTLINE_REGION = "brain"
 _OUTLINE_COLOR = (0.4, 0.4, 0.4, 1.0)
 _OUTLINE_LINEWIDTH = 1.0
 _OUTLINE_FILL_COLOR = (0.82, 0.82, 0.82, 1.0)
@@ -1036,7 +1056,7 @@ _OUTLINE_FILL_COLOR = (0.82, 0.82, 0.82, 1.0)
 _OUTLINE_Z = 30000
 
 
-def _rings_to_path(rings:list[np.ndarray]) -> mpl_path.Path:
+def _rings_to_path(rings: list[np.ndarray]) -> mpl_path.Path:
     """
     Turn a list of outline rings into one fillable matplotlib path with holes.
 
@@ -1061,28 +1081,28 @@ def _rings_to_path(rings:list[np.ndarray]) -> mpl_path.Path:
         # shoelace formula; positive area means counter-clockwise
         x, y = ring[:, 0], ring[:, 1]
         area = np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))
-        ccw_wanted = (i == 0)
+        ccw_wanted = i == 0
         paths.append(mpl_path.Path(ring if (area > 0) == ccw_wanted else ring[::-1]))
     return mpl_path.Path.make_compound_path(*paths)
 
 
 def plot_3d_cns(
-    bodyid:int|list[int]
-    , celltype:str|list[str]|None=None
-    , show_skeletons:bool=False
-    , show_meshes:bool=False
-    , show_shell:bool=False
-    , show_outline:bool=False
-    , show_silhouette:bool=False
-    , outline_region:str=_OUTLINE_REGION
-    , zoom:float=4.0
-    , palette:str='viridis'
-    , color:str|tuple[float, ...]|None=None
-    , scatter_kws:dict|None=None
-    , mesh_lod:int=2
-    , annotate:bool=False
-    , inline:bool=False
-    , **kwargs:Any
+    bodyid: int | list[int],
+    celltype: str | list[str] | None = None,
+    show_skeletons: bool = False,
+    show_meshes: bool = False,
+    show_shell: bool = False,
+    show_outline: bool = False,
+    show_silhouette: bool = False,
+    outline_region: str = _OUTLINE_REGION,
+    zoom: float = 4.0,
+    palette: str = "viridis",
+    color: str | tuple[float, ...] | None = None,
+    scatter_kws: dict | None = None,
+    mesh_lod: int = 2,
+    annotate: bool = False,
+    inline: bool = False,
+    **kwargs: Any,
 ) -> go.Figure:
     """
     Plot VPNs with a CNS outline as background, frotal view with slightly modified camera settings.
@@ -1144,7 +1164,7 @@ def plot_3d_cns(
         celltype = [celltype]
 
     if scatter_kws is None:
-        scatter_kws = {'mode': 'lines', 'color': 'black', 'opacity':1}
+        scatter_kws = {"mode": "lines", "color": "black", "opacity": 1}
 
     # range of cns
     range_x = list(CNS_RANGE_X)
@@ -1170,105 +1190,108 @@ def plot_3d_cns(
 
     # `color` (an explicit neuron color) takes precedence over `palette`. The CNS
     # shell/outline/silhouette are navis.Volumes and keep their own `.color`.
-    kwargs.update({'color': color} if color is not None else {'palette': palette})
+    kwargs.update({"color": color} if color is not None else {"palette": palette})
 
-    fig = navis.plot3d(
-        plotlist
-      , scatter_kws=scatter_kws
-      , inline=inline
-      , **kwargs)
+    fig = navis.plot3d(plotlist, scatter_kws=scatter_kws, inline=inline, **kwargs)
 
-    up_x, up_y, up_z = [-0.05, -1 ,0] / np.linalg.norm([-0.05, -1 ,0])       # camera up
-    eye_x, eye_y, eye_z = [0, 0, -1]    # camera eye
+    up_x, up_y, up_z = [-0.05, -1, 0] / np.linalg.norm([-0.05, -1, 0])  # camera up
+    eye_x, eye_y, eye_z = [0, 0, -1]  # camera eye
 
     fig.update_traces(
-        lighting={'ambient':1, 'diffuse':0}
-      , selector={'type': 'mesh3d'}
+        lighting={"ambient": 1, "diffuse": 0}, selector={"type": "mesh3d"}
     )
 
     # add annotation with celltype and bodyid
     if annotate:
         if celltype is not None and len(celltype) > 1:
-            anno = [f"{i}:{j}" for i, j in zip(list(celltype), [str(b) for b in bodyid])]
-            annotext = '<br>'.join(anno)
+            anno = [
+                f"{i}:{j}" for i, j in zip(list(celltype), [str(b) for b in bodyid])
+            ]
+            annotext = "<br>".join(anno)
         elif celltype is not None:
             annotext = f"{celltype[0]}:{bodyid[0]}"
         else:
             annotext = f"{bodyid[0]}"
-        fig.add_annotation({
-            'font':{ 'color':'black', 'size': 18}
-          , 'x': 1, 'y': 1
-          , 'showarrow': False
-          , 'text': annotext
-          , 'textangle': 0
-          , 'xanchor': 'right'
-          , 'xref': "paper"
-          , 'yref': "paper"
-        })
+        fig.add_annotation(
+            {
+                "font": {"color": "black", "size": 18},
+                "x": 1,
+                "y": 1,
+                "showarrow": False,
+                "text": annotext,
+                "textangle": 0,
+                "xanchor": "right",
+                "xref": "paper",
+                "yref": "paper",
+            }
+        )
 
     fig.update_layout(
-        margin={'l':0, 'r':0, 'b':0, 't':0}
-      , showlegend=False
-      , scene = {
-            "xaxis" : {
-                "showgrid": False
-              , "gridcolor": 'rgba(0,0,0,0)'
-              , "showbackground": False
-              , "visible": False
-              , "autorange": False
-              , "range": range_x # These are the boundaries of cns
-            }
-          , "yaxis" : {
-                "showgrid": False
-              , "gridcolor": 'rgba(0,0,0,0)'
-              , "showbackground": False
-              , "visible": False
-              , "autorange": False
-              , "range": range_y
-            }
-          , "zaxis" : {
-                "showgrid": False
-              , "gridcolor": 'rgba(0,0,0,0)'
-              , "showbackground":False
-              , "visible": False
-              , "autorange": False
-              , "range": range_z
-            }
-          , "camera":{
-                "up": {"x":up_x, "y": up_y, "z": up_z} # canvas/page orientation
-              , "center": {"x":0, "y": 0, "z": 0} # translation
-              , "eye": {"x":eye_x, "y": eye_y, "z": eye_z} # view direction
-              , "projection": {"type": "orthographic"}
-            }
-          , 'aspectmode':'manual'
-          , 'aspectratio': {"x": range_ratio[0], "y": range_ratio[1], "z": range_ratio[2]}
-        }
-
-      , paper_bgcolor='#fff'
-      , plot_bgcolor='#fff'
+        margin={"l": 0, "r": 0, "b": 0, "t": 0},
+        showlegend=False,
+        scene={
+            "xaxis": {
+                "showgrid": False,
+                "gridcolor": "rgba(0,0,0,0)",
+                "showbackground": False,
+                "visible": False,
+                "autorange": False,
+                "range": range_x,  # These are the boundaries of cns
+            },
+            "yaxis": {
+                "showgrid": False,
+                "gridcolor": "rgba(0,0,0,0)",
+                "showbackground": False,
+                "visible": False,
+                "autorange": False,
+                "range": range_y,
+            },
+            "zaxis": {
+                "showgrid": False,
+                "gridcolor": "rgba(0,0,0,0)",
+                "showbackground": False,
+                "visible": False,
+                "autorange": False,
+                "range": range_z,
+            },
+            "camera": {
+                "up": {"x": up_x, "y": up_y, "z": up_z},  # canvas/page orientation
+                "center": {"x": 0, "y": 0, "z": 0},  # translation
+                "eye": {"x": eye_x, "y": eye_y, "z": eye_z},  # view direction
+                "projection": {"type": "orthographic"},
+            },
+            "aspectmode": "manual",
+            "aspectratio": {
+                "x": range_ratio[0],
+                "y": range_ratio[1],
+                "z": range_ratio[2],
+            },
+        },
+        paper_bgcolor="#fff",
+        plot_bgcolor="#fff",
     )
     return fig
 
 
 def plot_2d_cns(
-    bodyid:int|list[int]
-    , celltype:str|list[str]|None=None
-    , show_skeletons:bool=True
-    , show_meshes:bool=False
-    , show_outline:bool=False
-    , outline_region:str=_OUTLINE_REGION
-    , outline_fill:bool=False
-    , view:tuple=('x', '-y')
-    , zoom:float=1.0
-    , palette:str='viridis'
-    , color:str|tuple[float, ...]|None=None
-    , linewidth:float=0.75
-    , mesh_lod:int=2
-    , rasterize:bool=False
-    , annotate:bool=False
-    , figsize:tuple=(15.23, 8.5)
-    , ax:plt.Axes|None=None
-    , **kwargs:Any
+    bodyid: int | list[int],
+    celltype: str | list[str] | None = None,
+    show_skeletons: bool = True,
+    show_meshes: bool = False,
+    show_outline: bool = False,
+    outline_region: str = _OUTLINE_REGION,
+    outline_fill: bool = False,
+    view: tuple = ("x", "-y"),
+    zoom: float = 1.0,
+    palette: str = "viridis",
+    color: str | tuple[float, ...] | None = None,
+    linewidth: float = 0.75,
+    mesh_lod: int = 2,
+    rasterize: bool = False,
+    annotate: bool = False,
+    figsize: tuple = (15.23, 8.5),
+    ax: plt.Axes | None = None,
+    **kwargs: Any,
 ) -> tuple[MplFigure, plt.Axes]:
     """
     Plot neurons over a CNS outline as true vector graphics, in the same anterior view
@@ -1374,23 +1397,25 @@ def plot_2d_cns(
     if show_outline and outline_view is None:
         warnings.warn(
             f"No pre-built outline for view={view!r}; falling back to the decimated"
-            " shell mesh via `volume_outlines`, which takes about a minute."
-          , stacklevel=2)
+            " shell mesh via `volume_outlines`, which takes about a minute.",
+            stacklevel=2,
+        )
         plotlist += [roi_assets.get_volume(outline_region, color=_OUTLINE_COLOR)]
 
-    kwargs.update({'color': color} if color is not None else {'palette': palette})
+    kwargs.update({"color": color} if color is not None else {"palette": palette})
 
     if plotlist:
         fig, ax = navis.plot2d(
-            plotlist
-          , method='2d'
-          , view=view
-          , linewidth=linewidth
-          , volume_outlines=True
-          , rasterize=rasterize
-          , figsize=figsize
-          , ax=ax
-          , **kwargs)
+            plotlist,
+            method="2d",
+            view=view,
+            linewidth=linewidth,
+            volume_outlines=True,
+            rasterize=rasterize,
+            figsize=figsize,
+            ax=ax,
+            **kwargs,
+        )
     else:
         # nothing for navis to draw (outline-only figure) — make the axis ourselves
         if ax is None:
@@ -1404,52 +1429,63 @@ def plot_2d_cns(
     if outline_view is not None:
         rings = roi_assets.get_outline_rings(outline_region, outline_view)
         if outline_fill:
-            ax.add_patch(mpl_patches.PathPatch(
-                _rings_to_path(rings)
-              , facecolor=_OUTLINE_FILL_COLOR
-              , edgecolor='none'
-              , zorder=-1))
+            ax.add_patch(
+                mpl_patches.PathPatch(
+                    _rings_to_path(rings),
+                    facecolor=_OUTLINE_FILL_COLOR,
+                    edgecolor="none",
+                    zorder=-1,
+                )
+            )
         else:
             for ring in rings:
                 ax.plot(
-                    ring[:, 0], ring[:, 1]
-                  , color=_OUTLINE_COLOR
-                  , linewidth=_OUTLINE_LINEWIDTH
-                  , zorder=-1)
+                    ring[:, 0],
+                    ring[:, 1],
+                    color=_OUTLINE_COLOR,
+                    linewidth=_OUTLINE_LINEWIDTH,
+                    zorder=-1,
+                )
 
     # Frame the same box as `plot_3d_cns`. `navis.plot2d` keeps the data in positive
     # coordinates and inverts the matplotlib axis for a negated view (the default
     # '-y'), so limits stay positive and are ordered descending to keep that inversion.
-    lims = {'x': CNS_RANGE_X, 'y': CNS_RANGE_Y, 'z': CNS_RANGE_Z}
-    for axis_name, spec in zip(('x', 'y'), view[:2]):
-        lo, hi = lims[spec.lstrip('-')]
+    lims = {"x": CNS_RANGE_X, "y": CNS_RANGE_Y, "z": CNS_RANGE_Z}
+    for axis_name, spec in zip(("x", "y"), view[:2]):
+        lo, hi = lims[spec.lstrip("-")]
         mid, half = (lo + hi) / 2, (hi - lo) / 2 / zoom
-        if spec.startswith('-'):
-            getattr(ax, f'set_{axis_name}lim')(mid + half, mid - half)
+        if spec.startswith("-"):
+            getattr(ax, f"set_{axis_name}lim")(mid + half, mid - half)
         else:
-            getattr(ax, f'set_{axis_name}lim')(mid - half, mid + half)
+            getattr(ax, f"set_{axis_name}lim")(mid - half, mid + half)
 
-    ax.set_aspect('equal')
+    ax.set_aspect("equal")
     ax.set_axis_off()
 
     if annotate:
         if celltype is not None and len(celltype) > 1:
-            annotext = '\n'.join(
-                f"{i}:{j}" for i, j in zip(list(celltype), [str(b) for b in bodyid]))
+            annotext = "\n".join(
+                f"{i}:{j}" for i, j in zip(list(celltype), [str(b) for b in bodyid])
+            )
         elif celltype is not None:
             annotext = f"{celltype[0]}:{bodyid[0]}"
         else:
             annotext = f"{bodyid[0]}"
         ax.text(
-            0.99, 0.99, annotext
-          , transform=ax.transAxes
-          , ha='right', va='top'
-          , color='black', fontsize=18)
+            0.99,
+            0.99,
+            annotext,
+            transform=ax.transAxes,
+            ha="right",
+            va="top",
+            color="black",
+            fontsize=18,
+        )
 
     return fig, ax
 
 
-def get_shell_cns(ignore_cache:bool=False) -> cv.mesh.Mesh:
+def get_shell_cns(ignore_cache: bool = False) -> cv.mesh.Mesh:
     """
     Retrieve shell of CNS using cloudvolume.
 
@@ -1469,19 +1505,17 @@ def get_shell_cns(ignore_cache:bool=False) -> cv.mesh.Mesh:
     cachedir.mkdir(parents=True, exist_ok=True)
     roi_fn = cachedir / "cns_shell.pickle"
     if not ignore_cache and roi_fn.is_file():
-        with roi_fn.open('rb') as roi_fh:
+        with roi_fn.open("rb") as roi_fh:
             roi = pickle.load(roi_fh)
     else:
         vol = cv.CloudVolume(
-            f"precomputed://{config.SHELL_SOURCE}"
-          , use_https=True
-          , progress=False
+            f"precomputed://{config.SHELL_SOURCE}", use_https=True, progress=False
         )
-        roi = vol.mesh.get([1,2,3])
-        roi.vertices = roi.vertices / 8 # from nm to voxels
-        with roi_fn.open('wb') as roi_fh:
+        roi = vol.mesh.get([1, 2, 3])
+        roi.vertices = roi.vertices / 8  # from nm to voxels
+        with roi_fn.open("wb") as roi_fh:
             pickle.dump(roi, roi_fh)
-    roi.color = (1,1,1, 0.2)
+    roi.color = (1, 1, 1, 0.2)
     return roi
 
 
@@ -1493,9 +1527,9 @@ _silhouette_cns = {}
 
 
 def get_silhouette_cns(
-    z_plane:float=_SILHOUETTE_Z
-  , color:tuple=_SILHOUETTE_COLOR
-  , region:str=_OUTLINE_REGION
+    z_plane: float = _SILHOUETTE_Z,
+    color: tuple = _SILHOUETTE_COLOR,
+    region: str = _OUTLINE_REGION,
 ) -> navis.Volume:
     """
     CNS shell flattened to a single plane: a uniform, opaque gray silhouette that
@@ -1538,9 +1572,7 @@ def get_silhouette_cns(
 
 
 def get_outline_rings_cns(
-    region:str=_OUTLINE_REGION
-  , view:str='xy'
-  , z_plane:float=_OUTLINE_Z
+    region: str = _OUTLINE_REGION, view: str = "xy", z_plane: float = _OUTLINE_Z
 ) -> list[np.ndarray]:
     """
     Pre-built CNS outline rings, lifted onto one plane in 3-D for `navis.plot3d`.
@@ -1568,16 +1600,16 @@ def get_outline_rings_cns(
     for ring in roi_assets.get_outline_rings(region, view):
         pts = np.full((ring.shape[0], 3), float(z_plane))
         # the stored rings are in the two axes of `view`, in that order
-        pts[:, 'xyz'.index(view[0])] = ring[:, 0]
-        pts[:, 'xyz'.index(view[1])] = ring[:, 1]
+        pts[:, "xyz".index(view[0])] = ring[:, 0]
+        pts[:, "xyz".index(view[1])] = ring[:, 1]
         rings.append(pts)
     return rings
 
 
 def get_outline_cns(
-    ignore_cache:bool=False
-  , region:str=_OUTLINE_REGION
-  , z_plane:float=_OUTLINE_Z
+    ignore_cache: bool = False,
+    region: str = _OUTLINE_REGION,
+    z_plane: float = _OUTLINE_Z,
 ) -> np.ndarray:
     """
     Exterior boundary of the CNS as a planar ring of points (deprecated).
@@ -1611,6 +1643,8 @@ def get_outline_cns(
         warnings.warn(
             "`ignore_cache` no longer does anything: `get_outline_cns` reads the"
             " pre-built rings. Rebuild them with"
-            " `python -m flyem_analysis_starter.plotting.make_roi_assets`."
-          , DeprecationWarning, stacklevel=2)
-    return get_outline_rings_cns(region=region, view='xy', z_plane=z_plane)[0]
+            " `python -m flyem_analysis_starter.plotting.make_roi_assets`.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+    return get_outline_rings_cns(region=region, view="xy", z_plane=z_plane)[0]

@@ -43,13 +43,14 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
+from collections.abc import Iterable, Sequence
 from datetime import date
 from pathlib import Path
-from typing import Iterable, Sequence
 
 import numpy as np
 import pandas as pd
 import shapely
+
 from .. import config
 
 # Package data in the source tree. Only `main()` writes here, after checking
