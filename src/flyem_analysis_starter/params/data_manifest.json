@@ -1,5 +1,118 @@
 {
   "schema_version": 1,
   "description": "Hosted data files for flyem_analysis_starter.data.fetch_data(). Entries are written by `pixi run publish-data`; do not edit by hand.",
-  "files": []
+  "files": [
+    {
+      "name": "flywire-fafb-v783b_l_flow_20step_0.1thre_hit.csv",
+      "dataset": "flywire-fafb-v783b",
+      "dataset_version": "flywire-fafb:v783b",
+      "release": "data-flywire-fafb-v783b-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-flywire-fafb-v783b-r1/flywire-fafb-v783b_l_flow_20step_0.1thre_hit.csv"
+      ],
+      "sha256": "34124c0041b86eb2574e9f4152def717b2e3379e46763c2f46f0a53107f87416",
+      "size": 3988489,
+      "build_date": "2026-11-25",
+      "source": "flyem_analysis_starter.data.build at f09b9431b31984ee39d9995e9f41d83c26ed3cee",
+      "license": "CC BY-NC 4.0"
+    },
+    {
+      "name": "flywire-fafb-v783b_l_flow_20step_0.1thre_hit_per_group.csv",
+      "dataset": "flywire-fafb-v783b",
+      "dataset_version": "flywire-fafb:v783b",
+      "release": "data-flywire-fafb-v783b-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-flywire-fafb-v783b-r1/flywire-fafb-v783b_l_flow_20step_0.1thre_hit_per_group.csv"
+      ],
+      "sha256": "48608184953d6f16592a29504532d97f7b61148de73b54045ef33bf434594258",
+      "size": 500183,
+      "build_date": "2026-11-25",
+      "source": "flyem_analysis_starter.data.build at f09b9431b31984ee39d9995e9f41d83c26ed3cee",
+      "license": "CC BY-NC 4.0"
+    },
+    {
+      "name": "flywire-fafb-v783b_meta.csv",
+      "dataset": "flywire-fafb-v783b",
+      "dataset_version": "flywire-fafb:v783b",
+      "release": "data-flywire-fafb-v783b-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-flywire-fafb-v783b-r1/flywire-fafb-v783b_meta.csv"
+      ],
+      "sha256": "1f70f5936643046207526a45742d9da91c5fed69d08c32cc446cdc802f891c20",
+      "size": 11181236,
+      "build_date": "2026-11-22",
+      "source": "flyem_analysis_starter.data.build at e1797ce6fdf54908d0d042a43c663ee3292ddc53",
+      "license": "CC BY-NC 4.0"
+    },
+    {
+      "name": "flywire-fafb-v783b_prop.npz",
+      "dataset": "flywire-fafb-v783b",
+      "dataset_version": "flywire-fafb:v783b",
+      "release": "data-flywire-fafb-v783b-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-flywire-fafb-v783b-r1/flywire-fafb-v783b_prop.npz"
+      ],
+      "sha256": "15ee0c8e03c57ab4b12dd8e6149a53072d86e705a437b94921b7e2f211f07fa3",
+      "size": 61718331,
+      "build_date": "2026-11-22",
+      "source": "flyem_analysis_starter.data.build at e1797ce6fdf54908d0d042a43c663ee3292ddc53",
+      "license": "CC BY-NC 4.0"
+    },
+    {
+      "name": "malecns_v1.0_meta.csv",
+      "dataset": "malecns_v1.0",
+      "dataset_version": "male-cns:v1.0",
+      "release": "data-malecns_v1.0-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-malecns_v1.0-r1/malecns_v1.0_meta.csv"
+      ],
+      "sha256": "07ca217d6d5d87f8f2fe0bc072f9db66236546ca8cd956e71d8353de04dbc74f",
+      "size": 11498083,
+      "build_date": "2026-11-22",
+      "source": "flyem_analysis_starter.data.build at e1797ce6fdf54908d0d042a43c663ee3292ddc53",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "malecns_v1.0_prop.npz",
+      "dataset": "malecns_v1.0",
+      "dataset_version": "male-cns:v1.0",
+      "release": "data-malecns_v1.0-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-malecns_v1.0-r1/malecns_v1.0_prop.npz"
+      ],
+      "sha256": "bcc09abed3405732097efd34120c3dfe74438f518101041f9285b5577a892d39",
+      "size": 77028047,
+      "build_date": "2026-11-22",
+      "source": "flyem_analysis_starter.data.build at e1797ce6fdf54908d0d042a43c663ee3292ddc53",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "malecns_v1.0_r_flow_20step_0.1thre_hit.csv",
+      "dataset": "malecns_v1.0",
+      "dataset_version": "male-cns:v1.0",
+      "release": "data-malecns_v1.0-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-malecns_v1.0-r1/malecns_v1.0_r_flow_20step_0.1thre_hit.csv"
+      ],
+      "sha256": "23a43da2b8ea41af8ff2ea403a8fb817a1a04c0f649744e75ce23fccaa9e61a4",
+      "size": 5114787,
+      "build_date": "2026-11-24",
+      "source": "flyem_analysis_starter.data.build at a4ea6938ff3cf585afbacb9d9c6a4ced76082499",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "malecns_v1.0_r_flow_20step_0.1thre_hit_per_group.csv",
+      "dataset": "malecns_v1.0",
+      "dataset_version": "male-cns:v1.0",
+      "release": "data-malecns_v1.0-r1",
+      "urls": [
+        "https://github.com/artxz/flyem-analysis-template/releases/download/data-malecns_v1.0-r1/malecns_v1.0_r_flow_20step_0.1thre_hit_per_group.csv"
+      ],
+      "sha256": "fff3e925aad572ecdb53d92d7fae001b1d5cedfe05a37af05ebb34dd5c935d62",
+      "size": 661325,
+      "build_date": "2026-11-24",
+      "source": "flyem_analysis_starter.data.build at a4ea6938ff3cf585afbacb9d9c6a4ced76082499",
+      "license": "CC BY 4.0"
+    }
+  ]
 }

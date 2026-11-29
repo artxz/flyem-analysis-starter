@@ -91,11 +91,7 @@ print("datasets:       " + ", ".join(config.DATASETS))
 # %%
 DATASET = "malecns_v1.0"
 
-if DATASET in data.hosted_datasets():
-    paths = data.fetch_data(DATASET)
-else:
-    # Until the first data release is published, use the files already present.
-    print(f"No hosted release for {DATASET} yet; checking {config.DATA_DIR} instead.")
+paths = data.fetch_data(DATASET)
 
 meta = data.load_meta(DATASET)
 prop = data.load_prop(DATASET)
