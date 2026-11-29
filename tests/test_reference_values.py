@@ -5,9 +5,11 @@ restructuring can be checked against them. Where each value comes from:
 
 - ``pathways.ipynb`` output (executed 2026-09-04): meta row count, number of
   right-side input / LC10a neurons, unsigned 1-3 hop effective weights onto LC10a_R.
-- ``paper_figs_visual_pathways_layers.ipynb`` output (2026-09-21): ``main_groups``
-  counts and the number of right optic-lobe cell types with a flow layer.
-- ``paper_figs_optic_lobe.ipynb`` output (2026-09-21): MeTu and LPLC4_R neuron counts
+- ``examples/paper_figs/visual_pathways_layers.ipynb`` output (2026-09-21, when it
+  was ``tutorials/paper_figs_visual_pathways_layers.ipynb``): ``main_groups`` counts
+  and the number of right optic-lobe cell types with a flow layer.
+- ``examples/paper_figs/optic_lobe.ipynb`` output (2026-09-21, then
+  ``tutorials/paper_figs_optic_lobe.ipynb``): MeTu and LPLC4_R neuron counts
   (neuPrint).
 - Measured from ``cache/data`` on 2026-11-19 with the code at that date (no notebook
   printed them): ``prop`` shape / nnz / dtype and the signed effective weights.

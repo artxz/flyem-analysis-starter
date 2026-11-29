@@ -15,7 +15,7 @@
 # %% [markdown]
 # # Figure styles from Nern et al. (2025), *Connectome-driven neural inventory of a complete visual system*
 #
-# Paper: `local/papers/mcns-ol.pdf` (Nature 641:1225–1237). Code base:
+# Paper: Nern et al., Nature 641:1225–1237 (2025). Code base:
 # [reiserlab/male-drosophila-visual-system-connectome-code](https://github.com/reiserlab/male-drosophila-visual-system-connectome-code).
 #
 # Panels reproduced here:

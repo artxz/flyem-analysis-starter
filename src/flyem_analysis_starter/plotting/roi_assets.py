@@ -9,6 +9,10 @@ only); views are `xy` (anterior), `xz` (dorsal) and `zy` (lateral). Everything
 is in the 8 nm-voxel frame the plotters use. The files ship inside the package
 (`params/rois`); maintainers regenerate them with
 `python -m flyem_analysis_starter.plotting.make_roi_assets`.
+
+Written for this repository. The one-ring-per-file `x1,y1` CSV layout and the
+`cb` (central brain) framing follow reiserlab/visualpathways
+(`params/outline_cb_{1,2}.csv`, commit c24f167), GPL-3.0.
 """
 
 from __future__ import annotations

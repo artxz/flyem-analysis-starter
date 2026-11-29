@@ -1,3 +1,13 @@
+"""Plot neurons (skeletons, meshes, synapses) over brain outlines, with cached fetchers.
+
+Adapted from reiserlab/visualpathways, `src/utils/plotter.py` (commit 7968e75,
+https://github.com/reiserlab/visualpathways), GPL-3.0, which itself descends from
+reiserlab/male-drosophila-visual-system-connectome-code `src/utils/plotter.py`.
+Changed here: caches and sources come from `config`, `plot_cns` became
+`plot_3d_cns`, and `plot_2d_cns`, `get_outline_rings_cns` and the pre-built
+outline assets are new.
+"""
+
 import pickle
 import re
 import unicodedata
