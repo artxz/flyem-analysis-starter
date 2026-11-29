@@ -200,5 +200,11 @@ Code and data adapted from other repositories (details in each file's header and
 
 ## Licence
 
-Not chosen yet. Parts of the code are adapted from GPL-3.0 repositories (above), which
-limits the choice; see [docs/plan.md](docs/plan.md), Open decisions.
+GPL-3.0 ([LICENSE](LICENSE)), the licence of reiserlab/visualpathways, from which parts
+of the code and the optic-lobe lookup tables are adapted (see above). You can use,
+change and share the code, including in your own analyses; if you distribute a modified
+version or software that includes it, it must also be under GPL-3.0 with its source
+available. Your analysis results and figures are not affected.
+
+The data have their own licences (see [Data](#data)), and so does the bundled eye map
+(CC BY-SA 4.0).

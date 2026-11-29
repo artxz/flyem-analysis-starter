@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,9 @@ name = "flyem-analysis-starter"
 version = "0.1.0.dev0"
 description = "Starter tooling for FlyEM connectome analysis: data access, connectivity helpers, hex-lattice placement and neuron plotting."
 readme = "README.md"
+# GPL-3.0 because parts are adapted from reiserlab/visualpathways (GPL-3.0); see README.
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 # Core: enough for config, the data loaders and the eyemap helpers. The heavier
 # stack is in the extras below; the Pixi environment installs all of it.

@@ -6225,7 +6225,7 @@ packages:
 - pypi: ./
   name: flyem-analysis-starter
   version: 0.1.0.dev0
-  sha256: 8733ad7c285b2fa34ded0a0dc29345b8fef2b3cb0785a752b3ba156793c2971a
+  sha256: 4edde21fc668e7636b08950213137a48e9569b18e2f966ce7c3c42553b09ff93
   requires_dist:
   - numpy>=2
   - pandas>=2

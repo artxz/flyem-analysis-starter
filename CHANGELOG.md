@@ -10,6 +10,8 @@ release that raises a `DeprecationWarning`, and the entry below says what to cha
 
 ### Added
 
+- Licence: GPL-3.0-only (`LICENSE`), matching the reiserlab/visualpathways code
+  this package adapts.
 - Package `flyem_analysis_starter`, installed editable by `pixi install` and
   installable into other projects. Subpackages load on first use, so importing needs
   no network or neuPrint token.
