@@ -39,15 +39,31 @@ A new analyst clones the repo, runs two commands and has a working connectivity 
 
 We are done when:
 
-- `pixi install` then `pixi run fetch-data` gives a working environment plus the male CNS data on Windows, macOS and Linux, and those two commands plus executing `02` take under 15 minutes on each OS (timed by the monthly CI job, and once by hand by someone who did not build the repo).
-- Every notebook in `tutorials/` runs top to bottom on a fresh clone: `02`–`04` with no `.env` at all (check: run `02` with no `.env` present); `00`, `01`, `05` after copying `.env.example` to `.env` and adding a neuPrint token.
+- `pixi install` then `pixi run fetch-data` gives a working environment plus the male CNS data on Windows, macOS and Linux, and those two commands plus executing `02` take under 15 minutes on each OS (CI runs this path on all three on every pull request, 3–10 min per job with the environment cached; still to be timed once by hand by someone who did not build the repo).
+- Every notebook in `tutorials/` runs top to bottom on a fresh clone: `00` and `02`–`04` with no `.env` at all (checked in CI); `01`, `05` after copying `.env.example` to `.env` and adding a neuPrint token (checked by hand: CI has no token).
 - Nothing a tutorial needs sits in a gitignored folder (`local/`, `cache/`), apart from downloaded data.
-- In a fresh environment outside the repo, installing the built wheel and then calling `flyem_analysis_starter.data.fetch_data()` lets you load `meta` and `prop` and draw one ROI outline (checked in CI).
+- In a fresh environment outside the repo, installing the built wheel and then calling `flyem_analysis_starter.data.fetch_data()` lets you load `meta` and `prop` and draw one ROI outline (the install, package data and ROI outline are checked by `test_installed_wheel_outside_repo` in CI; `fetch_data()` from the wheel was checked by hand on 2026-11-29).
 - A newcomer can look up what `prop`, `inprop`, instance, type and hex coordinates mean without asking anyone.
+
+## Status (2026-11-29)
+
+Phases 0–5 are done apart from the items below. The data releases `data-malecns_v1.0-r1` and `data-flywire-fafb-v783b-r1` are published (PR #7), so a fresh clone works end to end: `pixi install`, `pixi run fetch-data`, and the tutorials. CI is one simple job with no neuPrint token (PR #8, merged as `5ec4456`).
+
+Still open, in a sensible order:
+
+1. Protect `main` with the three CI checks (`ubuntu-latest`, `windows-latest`, `macos-latest`) required (Phase 5). Ask before changing it.
+2. Lift the ruff exclusion on `data/build.py` now that the upload is done (Phase 5). It changes code only, not the published files.
+3. Public-repository check: ask GitHub Support to purge the old commits that held the email (Phase 4).
+4. The Distribution decision (Git URL only, or also PyPI; see Open decisions), then tag `v0.1.0` (Phase 4).
+5. Fork pins: tag the fork commits (skipped for now on 2026-11-29, Phase 3), or upstream them (Phase 5).
+6. One hand-timed fresh-clone run by someone who did not build the repo (success criteria).
+7. Later: `ol_rf.py` and `s3_effconn` into the library (Phase 3, not blocking).
+
+Not done in CI by design: anything that queries neuPrint. `CONTRIBUTING.md` lists the checks to run by hand with a token.
 
 ## Current state
 
-Today, no notebook runs on a fresh clone. The tooling is good, but it depends on files only one machine has.
+This was the starting point when the plan was written (November 2026; kept as the baseline the phases address). At that time no notebook ran on a fresh clone: the tooling was good, but it depended on files only one machine had.
 
 | Gap | Where | Effect on a newcomer |
 | --- | --- | --- |
@@ -321,6 +337,7 @@ Keep the environment reproducible for people who did not build it, and catch bre
   - The monthly run turns the pixi cache off, so a package that disappears from a channel shows up within a month even with no commits (as `munkres` did on flyem-forge, found 2026-11-29). GitHub pauses scheduled workflows after 60 days without repository activity
   - No neuPrint token in CI (decided 2026-11-29: no repository secret). `pixi run smoke` with its query, the `neuprint` tests, tutorials `01` and `05`, and the `male_cns` and `optic_lobe` gallery notebooks are run by hand (`CONTRIBUTING.md`). `00` runs without a token. This also removed the one-retry workaround for the tutorial `05` cloud-volume `IntervalTree: Null Interval` flake
 - [ ] Protect `main` with required status checks (the CI job on the three systems) instead of required reviews: with one maintainer there is no second reviewer, so CI is the gate
+- [ ] Remove `src/flyem_analysis_starter/data/build.py` from the ruff `extend-exclude` in `pyproject.toml`, fix what ruff reports, and drop the "until the first data upload" notes in `AGENTS.md` and `CONTRIBUTING.md`. It was excluded only so `publish-data` would not refuse files built by changed code; the files are now published, and a rebuild gets a new `-r2` tag anyway. Update `pixi.lock` with the `pyproject.toml` change
 - [x] Replace `test_dependencies.py` with `pixi run smoke`, which imports the real stack (`neuprint`, `navis`, `connectome_interpreter`, `torch`, `cloudvolume`, `flybrains`) and runs one tiny neuPrint query
   - Done 2026-11-28: `src/flyem_analysis_starter/smoke.py` imports the stack (plus trimesh), runs numpy, scipy and torch maths in one process (where a duplicate OpenMP runtime would crash), and counts LC10a_R neurons with one Cypher query (140 on `male-cns:v1.0`). Without a token it skips the query, unless `--require-neuprint` is given. About 20 s on a laptop, mostly imports
 
