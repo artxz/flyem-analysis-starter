@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flyem-analysis-starter"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Starter tooling for FlyEM connectome analysis: data access, connectivity helpers, hex-lattice placement and neuron plotting."
 readme = "README.md"
 # GPL-3.0 because parts are adapted from reiserlab/visualpathways (GPL-3.0); see README.
@@ -67,8 +67,6 @@ extend-exclude = [
     # Identical copies of upstream files (see their headers); keep them byte-identical.
     "deferred/ol_rf.py",
     "src/flyem_analysis_starter/plotting/ng_view.py",
-    # Frozen until the first data upload: publish-data checks the build provenance.
-    "src/flyem_analysis_starter/data/build.py",
 ]
 
 [tool.ruff.lint]

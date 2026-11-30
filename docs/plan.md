@@ -45,19 +45,17 @@ We are done when:
 - In a fresh environment outside the repo, installing the built wheel and then calling `flyem_analysis_starter.data.fetch_data()` lets you load `meta` and `prop` and draw one ROI outline (the install, package data and ROI outline are checked by `test_installed_wheel_outside_repo` in CI; `fetch_data()` from the wheel was checked by hand on 2026-11-29).
 - A newcomer can look up what `prop`, `inprop`, instance, type and hex coordinates mean without asking anyone.
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
-Phases 0–5 are done apart from the items below. The data releases `data-malecns_v1.0-r1` and `data-flywire-fafb-v783b-r1` are published (PR #7), so a fresh clone works end to end: `pixi install`, `pixi run fetch-data`, and the tutorials. CI is one simple job with no neuPrint token (PR #8, merged as `5ec4456`).
+Phases 0–5 are done apart from the items below, and `v0.1.0` is released: install it from the Git tag (not PyPI). The data releases `data-malecns_v1.0-r1` and `data-flywire-fafb-v783b-r1` are published (PR #7), so a fresh clone works end to end: `pixi install`, `pixi run fetch-data`, and the tutorials. CI is one simple job with no neuPrint token (PR #8, merged as `5ec4456`), and `main` requires its three checks.
 
-Still open, in a sensible order:
+Done on 2026-11-30: `main` protected (Phase 5), the ruff exclusion on `data/build.py` lifted (Phase 5), the Distribution decision (Git URL only) and the `v0.1.0` release (Phase 4), and the fork commits tagged (Phase 3).
 
-1. Protect `main` with the three CI checks (`ubuntu-latest`, `windows-latest`, `macos-latest`) required (Phase 5). Ask before changing it.
-2. Lift the ruff exclusion on `data/build.py` now that the upload is done (Phase 5). It changes code only, not the published files.
-3. Public-repository check: ask GitHub Support to purge the old commits that held the email (Phase 4).
-4. The Distribution decision (Git URL only, or also PyPI; see Open decisions), then tag `v0.1.0` (Phase 4).
-5. Fork pins: tag the fork commits (skipped for now on 2026-11-29, Phase 3), or upstream them (Phase 5).
-6. One hand-timed fresh-clone run by someone who did not build the repo (success criteria).
-7. Later: `ol_rf.py` and `s3_effconn` into the library (Phase 3, not blocking).
+Still open:
+
+1. Public-repository check: ask GitHub Support to purge the old commits that held the email (Phase 4). Only the repository owner can file it.
+2. One hand-timed fresh-clone run by someone who did not build the repo (success criteria).
+3. Later, after `v0.1.0` (decided 2026-11-30): `ol_rf.py` and `s3_effconn` into the library (Phase 3), and upstreaming the fork changes once navis-org/navis#202 is merged (Phase 5).
 
 Not done in CI by design: anything that queries neuPrint. `CONTRIBUTING.md` lists the checks to run by hand with a token.
 
@@ -257,11 +255,12 @@ Make the hosted data reproducible from committed code, then upload it. Decided 2
       - Done. `--dry-run` only warns about an unpushed HEAD. Tested with `gh` and `git` faked (`test_publish_tags_head_and_requires_it_pushed`)
     - [x] `publish.py`: give each file the `source` of its own build step, not the joined sources of the folder (today every file lists both the matrices and the flow commit). Add a test
       - Done (`_build_sources`); the release notes list each source with its files. Dry run: male CNS meta and `prop.npz` cite `e1797ce`, the flow CSVs `a4ea693`
-    - [ ] Tag the fork commits the lock pins (navis `ecb4e5b`, connectome_interpreter `d2f9f16`), so they stay on GitHub if the branches are rebased or deleted; see Phase 5
-      - Skipped for now on 2026-11-29 (the maintainer's choice); the upload went ahead without it. Both commits were reachable that day
+    - [x] Tag the fork commits the lock pins (navis `ecb4e5b`, connectome_interpreter `d2f9f16`), so they stay on GitHub if the branches are rebased or deleted; see Phase 5
+      - Skipped on 2026-11-29 (the maintainer's choice); the upload went ahead without it. Done 2026-11-30: tag `flyem-analysis-starter-v0.1.0` on artxz/navis and artxz/connectome_interpreter. `pixi.toml` keeps `rev =`; the tags only keep the commits reachable
 - [x] Test the upload: `pixi run fetch-data --all --data-dir <empty folder>` from a fresh clone, and `fetch_data()` from the built wheel outside the repo on a machine with no GitHub login, to confirm anonymous downloads work; then `pytest -m data` against the downloaded files
   - Done 2026-11-29: `fetch-data --all` into an empty folder with no GitHub credentials downloaded and verified all 8 files (164 MiB) in 8 s; `pytest -m data` with `FLYEM_DATA_DIR` pointing there passed (9 tests). The wheel in a plain Python 3.12 virtual environment, run outside the checkout (`PROJECT_ROOT is None`), listed both datasets, fetched `malecns_v1.0` and loaded it (162,084 neurons, 25,099,814 nonzeros). The fresh-clone CI job on the pull request is the cross-platform check. Local `cache/data/` was then refreshed with `fetch-data`: the old male CNS `prop.npz` differed from the release only in the zip header's "made on" byte (see the acceptance check), which `test_local_data_matches_manifest` caught
 - [ ] Later, not blocking the upload: bring `ol_rf.py`, s1 section 6 (input RF data) and `s3_effconn.py` into the shared library. Recover or rewrite the eight missing modules it needs, move `deferred/ol_rf.py` to `src/flyem_analysis_starter/rf.py`, and add `s3_effconn` as an optional `build-data` step
+  - Decided 2026-11-30: left for after `v0.1.0`. No tutorial or gallery notebook needs them, and `deferred/` is outside the stability promise
 
 ## Phase 4: Tutorials and documentation
 
@@ -295,7 +294,8 @@ The three paper-figure notebooks move to `examples/paper_figs/`, unchanged excep
   - a short "use it from your own project" section: install, `fetch_data()`, where the data and cache folders are and how to move them
   - how to get a neuPrint token, datasets covered, data provenance, licences and citations, where to ask for help
   - Done 2026-11-27, plus a tutorial table and troubleshooting (including the `.pixi` rebuild after a PyPI-to-conda swap, from Phase 5). The quickstart carries a "first data release is not published yet" note
-  - [ ] After the upload: drop that note and tutorial `00`'s fallback, and time the quickstart
+  - [x] After the upload: drop that note and tutorial `00`'s fallback, and time the quickstart
+    - Done: the fallback went with the upload (2026-11-29), the note on 2026-11-30. CI times the quickstart on each pull request; the hand-timed run is in the success criteria
   - Changed 2026-11-29: the quickstart now sets up `.env` (token) first, before `pixi install`, since the repository is meant to be used with it; `pixi run smoke` added as an optional check
 - [x] `.env.example` (done: neuPrint server, dataset, token placeholder, `SEGMENTATION_SOURCE`, `SHELL_SOURCE`, plotting backends, `CI_DEV_PATH`): add `FLYEM_DATA_DIR` and `FLYEM_CACHE_DIR` once `config.py` exists, and keep the source values in sync with the `config.py` defaults
   - Added in Phase 1 (commented out), and the server, dataset and sources are marked optional
@@ -308,11 +308,13 @@ The three paper-figure notebooks move to `examples/paper_figs/`, unchanged excep
 - [x] README "Acknowledgements and third-party code" section built from the tables in Current state; check each source repository's licence is compatible with public sharing
   - Done 2026-11-27. Licences: visualpathways and the optic-lobe paper code GPL-3.0; navis and flybrains GPL-3.0-or-later; connectome_interpreter MIT; neuprint-python and cloud-volume BSD-3-Clause; the bundled eye map CC BY-SA 4.0 (cite Zhao et al. 2022 and Nern et al. 2025); flyconnectome/2025malecns states none (downloaded at run time, not redistributed). Sharing publicly is fine, but this repository has no licence yet and copies GPL-3.0 code, so its licence must be GPL-3.0-compatible. Decided 2026-11-28: GPL-3.0-only (Open decisions)
 - [ ] Public-repository checks (the repository is already public, so these are overdue rather than gating):
-  - ask GitHub Support to purge the old commits that held the email (`fafd5d2`, `ea662bd`, `fdd6fb4`)
+  - [ ] ask GitHub Support to purge the old commits that held the email (`fafd5d2`, `ea662bd`, `fdd6fb4`)
+    - Checked 2026-11-30: no branch reaches them, and neither fork's default branch contains them (`otopalik/flyem-analysis-template`, `otopalik-lab/flyem-analysis-template-forked`), but GitHub still serves all three by SHA through the fork network. Moving to a new repository was considered and rejected: it would not remove them (deleting a public repository hands the network to a fork), and it would break the data download URLs in the manifest and the commit SHAs that the manifest and docs cite. Commit author emails are the GitHub noreply address, so the notebook outputs were the only exposure
   - [x] check that no cluster paths or internal hostnames appear in docs or notebooks
     - Checked 2026-11-27 with `git grep` for cluster paths, internal hosts, personal paths and the email: only the public neuPrint servers appear
   - [x] confirm the male CNS and FlyWire terms allow redistributing the derived matrices. Checked 2026-11-20: male CNS v1.0 is CC BY 4.0 (male-cns.janelia.org/download); FlyWire public release v783 is CC BY-NC 4.0 (flywire.ai/guidelines; its Zenodo connectivity record says CC BY 4.0, and the stricter licence is used). Both allow redistribution with attribution, FlyWire for non-commercial use only. The licence and citations go into each release's notes and manifest entries; the README still needs them
-- [ ] Tag `v0.1.0` once Phases 1–4 are done (needs the Distribution decision below); move the changelog's Unreleased section under it
+- [x] Tag `v0.1.0` once Phases 1–4 are done (needs the Distribution decision below); move the changelog's Unreleased section under it
+  - Done 2026-11-30: version `0.1.0` in `pyproject.toml` and `pixi.toml`, changelog section `0.1.0`, README install line pinned to `@v0.1.0`, release steps in `CONTRIBUTING.md`; tag `v0.1.0` on the merge commit
 
 ## Phase 5: Dependencies and automated checks
 
@@ -320,8 +322,8 @@ Keep the environment reproducible for people who did not build it, and catch bre
 
 **Dependencies**
 
-- [ ] Upstream the `connectome_interpreter` changes on `az-eyemap-path` and the `navis` fork commit, or pin both to tags that will not move. First check what each fork adds that upstream lacks: `eyemap_dir=` in `hex_heatmap` / `plot_mollweide_projection` (tutorial `04`), and whatever `find_instance_flow` needs from the navis fork
-  - Pinned 2026-11-26 (until upstream releases): `pixi.toml` uses `rev =` instead of `branch =` for both forks, at the commits the published flow files were built with: navis `ecb4e5b` (head of `pr/bayesian-speedup`, navis-org/navis#202, still open) and connectome_interpreter `d2f9f16` (head of `az-update-navis-call`, no upstream PR yet). A re-solve can no longer move them. The commits still need a tag on each fork to stay on GitHub if the branches are rebased or deleted. A regular install gets PyPI navis and connectome-interpreter, which lack `method`, so `build-data` needs the pixi environment until upstream releases include it
+- [x] Upstream the `connectome_interpreter` changes on `az-eyemap-path` and the `navis` fork commit, or pin both to tags that will not move. First check what each fork adds that upstream lacks: `eyemap_dir=` in `hex_heatmap` / `plot_mollweide_projection` (tutorial `04`), and whatever `find_instance_flow` needs from the navis fork
+  - Pinned 2026-11-26 (until upstream releases): `pixi.toml` uses `rev =` instead of `branch =` for both forks, at the commits the published flow files were built with: navis `ecb4e5b` (head of `pr/bayesian-speedup`, navis-org/navis#202, still open) and connectome_interpreter `d2f9f16` (head of `az-update-navis-call`, no upstream PR yet). A re-solve can no longer move them. Both commits carry the tag `flyem-analysis-starter-v0.1.0` on their fork since 2026-11-30, so they stay on GitHub if the branches are rebased or deleted. Upstreaming waits for navis-org/navis#202 (decided 2026-11-30: after `v0.1.0`). A regular install gets PyPI navis and connectome-interpreter, which lack `method`, so `build-data` needs the pixi environment until upstream releases include it
 - [x] Keep `pixi.lock` committed; note in the README that a PyPI-to-conda swap needs a clean `.pixi` rebuild (stale pip files caused an OpenMP crash before)
   - 2026-11-29: the first CI run found `munkres-1.0.12` gone from the flyem-forge channel (404); local installs had hidden it with a cached copy. Re-locked only `munkres` (now 1.1.4 from conda-forge); all 1,124 package URLs in the lock then answered 200. A cold install is the only check that catches this
   - The README troubleshooting note was added in Phase 4. CI installs with `--locked`, so a stale lock fails CI. A `pyproject.toml` edit changes the lock too (the editable package's hash)
@@ -336,8 +338,10 @@ Keep the environment reproducible for people who did not build it, and catch bre
   - History: written 2026-11-28 as three workflows: push checks, a fresh-clone job on pull requests, and a monthly cold download that timed the newcomer path against a 15-minute budget. All were green on GitHub by 2026-11-29 (push checks on PR #6; fresh clone on PR #7: Linux 2.5 min, Windows 4.6, macOS 8.2). Merged into one job on 2026-11-29 because the parts overlapped. The installed-wheel step (`tests/installed/`, now deleted) repeated `test_installed_wheel_outside_repo`, and the import-every-module step repeated `test_every_module_imports_without_dotenv_or_token`. The data cache saved only an 8 s download, and the time budget was dropped because Actions shows each job's duration
   - The monthly run turns the pixi cache off, so a package that disappears from a channel shows up within a month even with no commits (as `munkres` did on flyem-forge, found 2026-11-29). GitHub pauses scheduled workflows after 60 days without repository activity
   - No neuPrint token in CI (decided 2026-11-29: no repository secret). `pixi run smoke` with its query, the `neuprint` tests, tutorials `01` and `05`, and the `male_cns` and `optic_lobe` gallery notebooks are run by hand (`CONTRIBUTING.md`). `00` runs without a token. This also removed the one-retry workaround for the tutorial `05` cloud-volume `IntervalTree: Null Interval` flake
-- [ ] Protect `main` with required status checks (the CI job on the three systems) instead of required reviews: with one maintainer there is no second reviewer, so CI is the gate
-- [ ] Remove `src/flyem_analysis_starter/data/build.py` from the ruff `extend-exclude` in `pyproject.toml`, fix what ruff reports, and drop the "until the first data upload" notes in `AGENTS.md` and `CONTRIBUTING.md`. It was excluded only so `publish-data` would not refuse files built by changed code; the files are now published, and a rebuild gets a new `-r2` tag anyway. Update `pixi.lock` with the `pyproject.toml` change
+- [x] Protect `main` with required status checks (the CI job on the three systems) instead of required reviews: with one maintainer there is no second reviewer, so CI is the gate
+  - Done 2026-11-30: `ubuntu-latest`, `windows-latest` and `macos-latest` (GitHub Actions) required; branches need not be up to date; no required reviews; force pushes and deletion blocked. Admins are not included, so the owner can still bypass in an emergency
+- [x] Remove `src/flyem_analysis_starter/data/build.py` from the ruff `extend-exclude` in `pyproject.toml`, fix what ruff reports, and drop the "until the first data upload" notes in `AGENTS.md` and `CONTRIBUTING.md`. It was excluded only so `publish-data` would not refuse files built by changed code; the files are now published, and a rebuild gets a new `-r2` tag anyway. Update `pixi.lock` with the `pyproject.toml` change
+  - Done 2026-11-30: ruff reported nothing (the file was already clean and formatted)
 - [x] Replace `test_dependencies.py` with `pixi run smoke`, which imports the real stack (`neuprint`, `navis`, `connectome_interpreter`, `torch`, `cloudvolume`, `flybrains`) and runs one tiny neuPrint query
   - Done 2026-11-28: `src/flyem_analysis_starter/smoke.py` imports the stack (plus trimesh), runs numpy, scipy and torch maths in one process (where a duplicate OpenMP runtime would crash), and counts LC10a_R neurons with one Cypher query (140 on `male-cns:v1.0`). Without a token it skips the query, unless `--require-neuprint` is given. About 20 s on a laptop, mostly imports
 
@@ -358,10 +362,6 @@ Decided on 2026-11-27: the rest of Phase 3 (tagging the fork commits, the upload
 
 Decided on 2026-11-28: the licence is GPL-3.0-only, matching reiserlab/visualpathways, from which `plotter.py`, `ng_view.py`, `ol_rf.py` and the `params/` tables come (it has no "or later" notice). `LICENSE`, `pyproject.toml` (`license`, setuptools >= 77 for the SPDX form) and the README record it.
 
-Still open, and needed only before the first release (`v0.1.0`):
-
-| Decision | Options | Affects |
-| --- | --- | --- |
-| Distribution | Install from the Git URL only, or also publish releases to PyPI | README install line, release workflow; PyPI fits the middle-ground model but adds a publishing step per release for one maintainer |
+Decided on 2026-11-30: **Distribution** is the Git URL only, from a release tag (`...git@v0.1.0`); nothing is published to PyPI. With one maintainer, a PyPI publishing step per release is not worth it, and a PyPI install would still lack the fork features `build-data` needs. Also decided: `ol_rf.py`, `s3_effconn` and upstreaming the fork changes wait until after `v0.1.0`.
 
 Order: Phases 0 → 5 in sequence, except that the Phase 3 upload comes last (decided 2026-11-27, above). The one overlap: tutorials `02`–`04` (Phase 4) can be written during Phase 3, since they read only local data. Phases were reordered and renumbered on 2026-11-22, moving the data build ahead of the tutorials; Phases 0–2 kept their numbers, so commit messages and branch names (`phase1-package`, `phase2-data`) still match.
