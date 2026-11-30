@@ -39,9 +39,6 @@ Install Pixi (see [pixi.sh](https://pixi.sh) for Windows), then:
 Open `tutorials/00_setup.ipynb` to check everything, then work through the tutorials in
 order.
 
-> **Note:** the first data release is not published yet, so `fetch-data` has nothing to
-> download until it is. See [docs/plan.md](docs/plan.md), Phase 3.
-
 ### neuPrint token
 
 1. Sign in at [neuprint.janelia.org](https://neuprint.janelia.org) with a Google account
@@ -75,11 +72,15 @@ the [glossary](docs/glossary.md).
 
 ## Using the package from your own project
 
-The package installs into any Python 3.11+ environment:
+The package installs into any Python 3.11+ environment from a release tag on GitHub (it
+is not published to PyPI):
 
 ```bash
-pip install "flyem-analysis-starter[all] @ git+https://github.com/artxz/flyem-analysis-template.git"
+pip install "flyem-analysis-starter[all] @ git+https://github.com/artxz/flyem-analysis-template.git@v0.1.0"
 ```
+
+Drop `@v0.1.0` to install the latest `main` instead; [CHANGELOG.md](CHANGELOG.md) lists
+what each release changed.
 
 The extras are `neuprint`, `plotting`, `analysis` and `all`; without them you get only
 the data loaders. Then, in Python:

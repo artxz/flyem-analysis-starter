@@ -1,6 +1,6 @@
 [workspace]
 name = "flyem-analysis-starter"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Starter tooling for FlyEM connectome analysis."
 channels = ["flyem-forge", "conda-forge"]
 platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]

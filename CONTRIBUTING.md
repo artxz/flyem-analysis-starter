@@ -35,8 +35,7 @@ Tests marked `data` need the downloaded data (`pixi run fetch-data`); tests mark
 
 Code is linted and formatted with ruff (settings in `pyproject.toml`); the pre-commit
 hook runs it, or run `pixi run -e dev ruff check --fix .` and `pixi run -e dev ruff format .`.
-`src/flyem_analysis_starter/data/build.py` is excluded until the first data upload, and
-two files kept identical to their upstream copies are excluded for good.
+Two files kept identical to their upstream copies are excluded.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs one job on Linux, Windows and macOS for
 pull requests, pushes to `main` and once a month: ruff and `pixi run -e dev check-pairs`
@@ -70,3 +69,18 @@ repository, path and commit) and its licence: a header in a copied module, or a 
 `src/flyem_analysis_starter/params/README.md` for package data.
 
 Pull requests are merged with merge commits, so the commit SHAs you cite stay valid.
+
+## Making a release
+
+Releases are installed from their Git tag; nothing is published to PyPI.
+
+1. On a branch, set `version` in both `pyproject.toml` and `pixi.toml`, run
+   `pixi install` (it updates `pixi.lock`), and move the changelog's "Unreleased"
+   entries under a new `## x.y.z (date)` heading. Bump the README install line's tag.
+2. Merge the pull request once CI is green.
+3. Tag the merge commit on `main` and push the tag:
+   `git tag -a vx.y.z -m "vx.y.z" && git push origin vx.y.z`.
+
+If `pixi.toml` pins a fork commit, tag that commit on the fork too
+(`flyem-analysis-starter-vx.y.z`), so it stays on GitHub if the fork's branch is
+rebased or deleted.

@@ -6,7 +6,13 @@ names and columns of the hosted data. Tutorials, examples, `deferred/` and priva
 `_` helpers change without notice. A public name is removed or renamed only after one
 release that raises a `DeprecationWarning`, and the entry below says what to change.
 
-## Unreleased (0.1.0)
+## Unreleased
+
+## 0.1.0 (2026-11-30)
+
+First release. Install it from the Git tag (`@v0.1.0`; see the README); it is not
+published to PyPI. Hosted data: `data-malecns_v1.0-r1` and
+`data-flywire-fafb-v783b-r1`.
 
 ### Added
 
