@@ -38,12 +38,16 @@ hook runs it, or run `pixi run -e dev ruff check --fix .` and `pixi run -e dev r
 `src/flyem_analysis_starter/data/build.py` is excluded until the first data upload, and
 two files kept identical to their upstream copies are excluded for good.
 
-GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`): ruff,
-`pixi run -e dev check-pairs` (every notebook matches its `.py`), the tests above on
-Linux and Windows, and the built wheel installed into a plain virtual environment and
-tested from outside the checkout (`tests/installed/`). Pull requests also run the
-fresh-clone job on Linux, Windows and macOS: `fetch-data`, the data tests and every
-tutorial (`pixi run execute-notebooks`).
+GitHub Actions (`.github/workflows/ci.yml`) runs one job on Linux, Windows and macOS for
+pull requests, pushes to `main` and once a month: ruff and `pixi run -e dev check-pairs`
+(every notebook matches its `.py`), `fetch-data`, `pytest -m "not neuprint"`, and the
+notebooks that need no token (tutorials `00`, `02`–`04` and
+`examples/paper_figs/visual_pathways_layers`).
+
+CI has no neuPrint token. Before merging a change that could affect them, run these
+locally with yours: `pixi run smoke`, `pixi run -e dev pytest` (no `-m` filter),
+tutorials `01` and `05`, and, for plotting or data changes, `examples/paper_figs/male_cns`
+and `optic_lobe`.
 
 Notebooks are stored as `.ipynb` plus a paired `.py` (Jupytext percent format). Edit
 either one; `pixi run lab` keeps them in sync, or run `pixi run jupytext --sync <file>`.

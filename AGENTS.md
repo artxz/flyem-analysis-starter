@@ -27,9 +27,8 @@ tutorials/            # 00_setup … 05_plot_neurons (.ipynb paired with .py)
 examples/paper_figs/  # gallery: male CNS, optic lobe, visual pathways figures
 deferred/             # ol_rf.py, waiting for missing upstream modules
 tests/                # pytest; markers `data` (needs downloaded files) and `neuprint` (needs a token)
-  installed/          # run by CI against the built wheel, outside the checkout; skipped in a clone
 tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches its .py
-.github/workflows/    # ci.yml (every push), fresh-clone.yml (PRs), cold-download.yml (monthly)
+.github/workflows/    # ci.yml: one job on PRs, main and monthly (no neuPrint token)
 ```
 
 ## Key concepts
@@ -75,9 +74,11 @@ tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches it
 - **Tests:** `pixi run -e dev pytest -m "not data and not neuprint"` needs neither data nor
   a token; drop the `-m` filter locally when both are available.
 - **Lint and CI:** ruff (settings in `pyproject.toml`) runs in pre-commit and in CI;
-  `data/build.py` is excluded until the first data upload. CI (`.github/workflows/`) is the
-  gate on `main`: if a change adds a module, a dependency or a notebook, check that
-  `ci.yml` and `tests/installed/` still cover it. A `pyproject.toml` change also changes
-  `pixi.lock` (the editable package's hash); commit both, since CI installs `--locked`.
+  `data/build.py` is excluded until the first data upload. CI (`.github/workflows/ci.yml`)
+  is deliberately one simple job: lint, `fetch-data`, `pytest -m "not neuprint"`, and the
+  notebooks that need no token. It has no neuPrint token, so run anything that queries
+  neuPrint locally (see `CONTRIBUTING.md`). A new token-free notebook goes into its list.
+  A `pyproject.toml` change also changes `pixi.lock` (the editable package's hash);
+  commit both, since CI installs `--locked`.
 - **Git:** pull requests are merged with merge commits (not squash or rebase), because
   release notes and docs cite commit SHAs.
