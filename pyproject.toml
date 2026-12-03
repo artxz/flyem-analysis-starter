@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flyem-analysis-starter"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Starter tooling for FlyEM connectome analysis: data access, connectivity helpers, hex-lattice placement and neuron plotting."
 readme = "README.md"
 # GPL-3.0 because parts are adapted from reiserlab/visualpathways (GPL-3.0); see README.

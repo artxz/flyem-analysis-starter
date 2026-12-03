@@ -6228,8 +6228,8 @@ packages:
   requires_python: '>=3.6'
 - pypi: ./
   name: flyem-analysis-starter
-  version: 0.1.0
-  sha256: 04d0d4cccebb0dfa1b6e18dded44591ceb0accd9f446ab494a7dbb881a1a1b4f
+  version: 0.2.0.dev0
+  sha256: 9d621ac6419ff3e6249ca662909c43bf0094c550633feb95bc329ce8b37e6447
   requires_dist:
   - numpy>=2
   - pandas>=2

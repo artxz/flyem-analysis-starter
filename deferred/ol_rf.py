@@ -5,7 +5,7 @@ column extents). Imported as a `utils` submodule — expects `src` on `sys.path`
 Copied from reiserlab/visualpathways, `src/utils/ol_rf.py` (commit
 7968e75, https://github.com/reiserlab/visualpathways), GPL-3.0, unchanged apart
 from these lines. It still imports the visualpathways `utils` modules,
-which are not part of this repository (see docs/plan.md, Phase 3).
+which are not part of this repository (see docs/plan.md, Open items).
 """
 
 from utils.config import (

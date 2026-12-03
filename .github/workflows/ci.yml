@@ -1,7 +1,7 @@
 # One job, as a newcomer would use the repository: install, download the data, run
 # the tests and the notebooks that need no neuPrint token (CI has none). On pull
 # requests, pushes to main, and monthly with no cache, which catches packages
-# that vanish from a channel the lock file points at. See docs/plan.md, Phase 5.
+# that vanish from a channel the lock file points at. See docs/plan.md, Decisions.
 name: CI
 
 on:
