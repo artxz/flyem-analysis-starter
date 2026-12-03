@@ -1,7 +1,7 @@
 # flyem-analysis-starter
 
 A ready-made starting point for analysing FlyEM connectomes: the male central nervous
-system (male CNS, neuPrint `male-cns:v1.0`) and FlyWire/FAFB (`flywire-fafb:v783b`).
+system (male CNS, neuPrint `male-cns:v1.0`) and FAFB-FlyWire (`flywire-fafb:v783b`).
 Fork or clone it and build your own analysis on top. You get:
 
 - **An environment that just works:** one [Pixi](https://pixi.sh) command installs
@@ -125,20 +125,32 @@ go to your per-user data and cache folders. To move them, set `FLYEM_DATA_DIR` o
 | `flywire-fafb-v783b` | `flywire-fafb:v783b` | `meta`, `prop`, left-eye flow layers | [CC BY-NC 4.0](https://flywire.ai/guidelines) (non-commercial) |
 
 `pixi run fetch-data` downloads the male CNS data. Add `--dataset flywire-fafb-v783b` for
-FlyWire, or `--all` for both. The files are built from neuPrint by the code in
+FAFB-FlyWire, or `--all` for both. The files are built from neuPrint by the code in
 `src/flyem_analysis_starter/data/` and hosted as GitHub releases of this repository
 (`data-<dataset>-r<n>`). Each file is checked against its SHA-256 hash on download.
 [CONTRIBUTING.md](CONTRIBUTING.md#rebuilding-the-data) explains how to rebuild them.
 
-If you use the data, cite the dataset:
+If you use the data, cite the papers for each dataset you use:
 
-- **Male CNS:** Berg S, Beckett IR, Costa M, et al. (2026). Sexual dimorphism in the
-  complete *Drosophila* male central nervous system connectome. *Cell* 189(18),
-  5504–5526. <https://doi.org/10.1016/j.cell.2026.08.015>
-- **FlyWire:** Dorkenwald S, Matsliah A, Sterling AR, et al. (2024). Neuronal wiring
-  diagram of an adult brain. *Nature* 634, 124–138. And Schlegel P, Yin Y, Bates AS, et
-  al. (2024). Whole-brain annotation and multi-connectome cell typing of *Drosophila*.
-  *Nature* 634, 139–152.
+**Male CNS**
+
+- Berg S, Beckett IR, Costa M, et al. (2026). Sexual dimorphism in the complete
+  *Drosophila* male central nervous system connectome. *Cell* 189(18), 5504–5526.
+  <https://doi.org/10.1016/j.cell.2026.08.015>
+- Nern A, Loesche F, Takemura S, et al. (2025). Connectome-driven neural inventory of a
+  complete visual system. *Nature* 641, 1225–1237.
+  <https://doi.org/10.1038/s41586-025-08746-0>
+
+**FAFB-FlyWire**
+
+- Zheng Z, Lauritzen JS, Perlman E, et al. (2018). A complete electron microscopy volume
+  of the brain of adult *Drosophila melanogaster*. *Cell* 174(3), 730–743.e22.
+  <https://doi.org/10.1016/j.cell.2018.06.019>
+- Dorkenwald S, Matsliah A, Sterling AR, et al. (2024). Neuronal wiring diagram of an
+  adult brain. *Nature* 634, 124–138. <https://doi.org/10.1038/s41586-024-07558-y>
+- Schlegel P, Yin Y, Bates AS, et al. (2024). Whole-brain annotation and
+  multi-connectome cell typing of *Drosophila*. *Nature* 634, 139–152.
+  <https://doi.org/10.1038/s41586-024-07686-5>
 
 The eye maps used in tutorial `04` come from the eyemap archive (see
 [Acknowledgements](#acknowledgements-and-third-party-code)).

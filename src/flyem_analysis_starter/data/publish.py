@@ -47,15 +47,27 @@ _CITATIONS = {
             "complete Drosophila male central nervous system connectome. Cell "
             "189(18), 5504-5526. https://doi.org/10.1016/j.cell.2026.08.015"
         ),
+        (
+            "Nern A, Loesche F, Takemura S, et al. (2025). Connectome-driven neural "
+            "inventory of a complete visual system. Nature 641, 1225-1237. "
+            "https://doi.org/10.1038/s41586-025-08746-0"
+        ),
     ],
     "flywire-fafb-v783b": [
         (
+            "Zheng Z, Lauritzen JS, Perlman E, et al. (2018). A complete electron "
+            "microscopy volume of the brain of adult Drosophila melanogaster. Cell "
+            "174(3), 730-743.e22. https://doi.org/10.1016/j.cell.2018.06.019"
+        ),
+        (
             "Dorkenwald S, Matsliah A, Sterling AR, et al. (2024). Neuronal "
-            "wiring diagram of an adult brain. Nature 634, 124-138."
+            "wiring diagram of an adult brain. Nature 634, 124-138. "
+            "https://doi.org/10.1038/s41586-024-07558-y"
         ),
         (
             "Schlegel P, Yin Y, Bates AS, et al. (2024). Whole-brain annotation "
-            "and multi-connectome cell typing of Drosophila. Nature 634, 139-152."
+            "and multi-connectome cell typing of Drosophila. Nature 634, 139-152. "
+            "https://doi.org/10.1038/s41586-024-07686-5"
         ),
     ],
 }

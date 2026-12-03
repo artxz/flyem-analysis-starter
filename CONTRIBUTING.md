@@ -85,7 +85,7 @@ because the pinned navis and connectome_interpreter forks are not on PyPI.
 pixi run build-data --dataset malecns_v1.0 --compare
 ```
 
-| Step | Male CNS | FlyWire |
+| Step | Male CNS | FAFB-FlyWire |
 | --- | --- | --- |
 | `matrices` (meta and connectivity, mostly the neuPrint download) | about 16 min | about 6 min |
 | `flow` (hitting-time layers) | about 5 min | about 1.5 min |

@@ -7,7 +7,7 @@ sibling files (`CLAUDE.md` imports this one).
 
 **flyem-analysis-starter** (import `flyem_analysis_starter`) is a starting point for
 analysing FlyEM connectome data, mainly the male central nervous system (male CNS, neuPrint
-`male-cns:v1.0`) and FlyWire/FAFB (`flywire-fafb:v783b`). It provides a Pixi environment,
+`male-cns:v1.0`) and FAFB-FlyWire (`flywire-fafb:v783b`). It provides a Pixi environment,
 downloadable prebuilt data, a small tested library, tutorials and a gallery of paper
 figures. The plan and its status are in `docs/plan.md`; terms are defined in
 `docs/glossary.md`.
