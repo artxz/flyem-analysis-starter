@@ -1,5 +1,5 @@
-# Stable public API: every name in each module's __all__ (see "What stays stable"
-# in docs/plan.md). tests/test_package.py fails when this drifts from the code.
+# Stable public API: every name in each module's __all__ (see "What is stable"
+# in CONTRIBUTING.md). tests/test_package.py fails when this drifts from the code.
 # Removing or renaming a name needs a deprecation release and a CHANGELOG.md entry.
 flyem_analysis_starter: __version__
 flyem_analysis_starter: config

@@ -74,7 +74,7 @@ tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches it
 - **Tests:** `pixi run -e dev pytest -m "not data and not neuprint"` needs neither data nor
   a token; drop the `-m` filter locally when both are available.
 - **Lint and CI:** ruff (settings in `pyproject.toml`) runs in pre-commit and in CI;
-  only the two upstream copies are excluded. CI (`.github/workflows/ci.yml`)
+  it skips `*.ipynb` (linted through their `.py` pairs) and the two upstream copies. CI (`.github/workflows/ci.yml`)
   is deliberately one simple job: lint, `fetch-data`, `pytest -m "not neuprint"`, and the
   notebooks that need no token. It has no neuPrint token, so run anything that queries
   neuPrint locally (see `CONTRIBUTING.md`). A new token-free notebook goes into its list.
