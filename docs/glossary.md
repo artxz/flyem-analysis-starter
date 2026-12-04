@@ -146,7 +146,7 @@ splits synapse counts by ROI; `get_roi` fetches an ROI's mesh. [`01`, `05`]
 
 **Voxel units**
 : neuPrint positions (skeletons, synapses, ROI meshes) for the male CNS are in 8 nm
-voxels. FlyWire skeletons are in nm. [`01`, `05`]
+voxels. FAFB-FlyWire skeletons are in nm. [`01`, `05`]
 
 **Anterior, dorsal, lateral views**
 : The stored brain outlines: `xy` (anterior, looking at the fly's face, so its right is on

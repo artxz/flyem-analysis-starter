@@ -9,7 +9,7 @@ it. The history of how it was built (phases 0–5, November 2026) is in git:
 A shared starting point for analysing FlyEM connectome data, for analysts who are new to
 the data or the tooling. They fork or clone it instead of assembling an environment, data
 pipeline and plotting code from scratch. It provides a Pixi environment, prebuilt male CNS
-and FlyWire/FAFB data, a small tested library (`flyem_analysis_starter`), tutorials that
+and FAFB-FlyWire data, a small tested library (`flyem_analysis_starter`), tutorials that
 each teach one idea, and a gallery that reproduces published figures.
 
 It does not hold anyone's ongoing research (that lives in forks or separate repositories),

@@ -1,7 +1,7 @@
 # flyem-analysis-starter
 
 A ready-made starting point for analysing FlyEM connectomes: the male central nervous
-system (male CNS, neuPrint `male-cns:v1.0`) and FlyWire/FAFB (`flywire-fafb:v783b`).
+system (male CNS, neuPrint `male-cns:v1.0`) and FAFB-FlyWire (`flywire-fafb:v783b`).
 Fork or clone it and build your own analysis on top. You get:
 
 - **An environment that just works:** one [Pixi](https://pixi.sh) command installs
@@ -35,7 +35,8 @@ Fork or clone it and build your own analysis on top. You get:
 
    Sign in at [neuprint.janelia.org](https://neuprint.janelia.org) with a Google account,
    open **Account**, copy your token, and paste it into `.env` after
-   `NEUPRINT_APPLICATION_CREDENTIALS=`. One token opens every dataset on the server, and
+   `NEUPRINT_APPLICATION_CREDENTIALS=`. One token opens every neuPrint dataset,
+   FAFB-FlyWire included (see [Tokens for FAFB-FlyWire](#tokens-for-fafb-flywire)), and
    `.env` is never committed. Tutorials `02`–`04` run without a token, so you can also
    skip this step for now.
 
@@ -125,20 +126,67 @@ go to your per-user data and cache folders. To move them, set `FLYEM_DATA_DIR` o
 | `flywire-fafb-v783b` | `flywire-fafb:v783b` | `meta`, `prop`, left-eye flow layers | [CC BY-NC 4.0](https://flywire.ai/guidelines) (non-commercial) |
 
 `pixi run fetch-data` downloads the male CNS data. Add `--dataset flywire-fafb-v783b` for
-FlyWire, or `--all` for both. The files are built from neuPrint by the code in
+FAFB-FlyWire, or `--all` for both. The files are built from neuPrint by the code in
 `src/flyem_analysis_starter/data/` and hosted as GitHub releases of this repository
 (`data-<dataset>-r<n>`). Each file is checked against its SHA-256 hash on download.
 [CONTRIBUTING.md](CONTRIBUTING.md#rebuilding-the-data) explains how to rebuild them.
 
-If you use the data, cite the dataset:
+### Tokens for FAFB-FlyWire
 
-- **Male CNS:** Berg S, Beckett IR, Costa M, et al. (2026). Sexual dimorphism in the
-  complete *Drosophila* male central nervous system connectome. *Cell* 189(18),
-  5504–5526. <https://doi.org/10.1016/j.cell.2026.08.015>
-- **FlyWire:** Dorkenwald S, Matsliah A, Sterling AR, et al. (2024). Neuronal wiring
-  diagram of an adult brain. *Nature* 634, 124–138. And Schlegel P, Yin Y, Bates AS, et
-  al. (2024). Whole-brain annotation and multi-connectome cell typing of *Drosophila*.
-  *Nature* 634, 139–152.
+Nothing in this repository needs a separate FlyWire token:
+
+- **Downloading the data:** `pixi run fetch-data --dataset flywire-fafb-v783b` needs no
+  token at all, because the files are public.
+- **Querying neuPrint:** your neuPrint token from step 2 of
+  [Get started](#get-started) also opens FAFB-FlyWire, which is on a different server
+  (neuprint-cns.janelia.org). Connect with the dataset tag, which picks the right server
+  even if `.env` sets `NEUPRINT_SERVER_URL`:
+
+  ```python
+  from flyem_analysis_starter import neuprint_client
+
+  client = neuprint_client.connect(dataset="flywire-fafb-v783b")
+  ```
+
+You need a FlyWire token, also called a CAVE token, only to use FlyWire's own servers,
+for example with [caveclient](https://caveconnectome.github.io/CAVEclient/) or
+[fafbseg](https://fafbseg-py.readthedocs.io). Neither is installed here. To set one up:
+
+1. Add the client to the environment with `pixi add --pypi caveclient`.
+2. Open <https://global.daf-apis.com/auth/api/v1/create_token>, sign in with a Google
+   account, and copy the token. Accept FlyWire's terms of service if asked. A new token
+   invalidates your previous one, so if you already have a token, copy it from
+   <https://global.daf-apis.com/sticky_auth/settings/tokens> instead.
+3. Save it once from a terminal, not from a notebook you might commit:
+
+   ```bash
+   pixi run python -c "from caveclient import CAVEclient; CAVEclient().auth.save_token(token=input('Token: '))"
+   ```
+
+   This stores the token in `~/.cloudvolume/secrets/`, outside the repository, where
+   caveclient and fafbseg find it.
+
+If you use the data, cite the papers for each dataset you use:
+
+**Male CNS**
+
+- Berg S, Beckett IR, Costa M, et al. (2026). Sexual dimorphism in the complete
+  *Drosophila* male central nervous system connectome. *Cell* 189(18), 5504–5526.
+  <https://doi.org/10.1016/j.cell.2026.08.015>
+- Nern A, Loesche F, Takemura S, et al. (2025). Connectome-driven neural inventory of a
+  complete visual system. *Nature* 641, 1225–1237.
+  <https://doi.org/10.1038/s41586-025-08746-0>
+
+**FAFB-FlyWire**
+
+- Zheng Z, Lauritzen JS, Perlman E, et al. (2018). A complete electron microscopy volume
+  of the brain of adult *Drosophila melanogaster*. *Cell* 174(3), 730–743.e22.
+  <https://doi.org/10.1016/j.cell.2018.06.019>
+- Dorkenwald S, Matsliah A, Sterling AR, et al. (2024). Neuronal wiring diagram of an
+  adult brain. *Nature* 634, 124–138. <https://doi.org/10.1038/s41586-024-07558-y>
+- Schlegel P, Yin Y, Bates AS, et al. (2024). Whole-brain annotation and
+  multi-connectome cell typing of *Drosophila*. *Nature* 634, 139–152.
+  <https://doi.org/10.1038/s41586-024-07686-5>
 
 The eye maps used in tutorial `04` come from the eyemap archive (see
 [Acknowledgements](#acknowledgements-and-third-party-code)).
