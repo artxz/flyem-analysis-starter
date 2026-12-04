@@ -35,7 +35,8 @@ Fork or clone it and build your own analysis on top. You get:
 
    Sign in at [neuprint.janelia.org](https://neuprint.janelia.org) with a Google account,
    open **Account**, copy your token, and paste it into `.env` after
-   `NEUPRINT_APPLICATION_CREDENTIALS=`. One token opens every dataset on the server, and
+   `NEUPRINT_APPLICATION_CREDENTIALS=`. One token opens every neuPrint dataset,
+   FAFB-FlyWire included (see [Tokens for FAFB-FlyWire](#tokens-for-fafb-flywire)), and
    `.env` is never committed. Tutorials `02`–`04` run without a token, so you can also
    skip this step for now.
 
@@ -129,6 +130,41 @@ FAFB-FlyWire, or `--all` for both. The files are built from neuPrint by the code
 `src/flyem_analysis_starter/data/` and hosted as GitHub releases of this repository
 (`data-<dataset>-r<n>`). Each file is checked against its SHA-256 hash on download.
 [CONTRIBUTING.md](CONTRIBUTING.md#rebuilding-the-data) explains how to rebuild them.
+
+### Tokens for FAFB-FlyWire
+
+Nothing in this repository needs a separate FlyWire token:
+
+- **Downloading the data:** `pixi run fetch-data --dataset flywire-fafb-v783b` needs no
+  token at all, because the files are public.
+- **Querying neuPrint:** your neuPrint token from step 2 of
+  [Get started](#get-started) also opens FAFB-FlyWire, which is on a different server
+  (neuprint-cns.janelia.org). Connect with the dataset tag, which picks the right server
+  even if `.env` sets `NEUPRINT_SERVER_URL`:
+
+  ```python
+  from flyem_analysis_starter import neuprint_client
+
+  client = neuprint_client.connect(dataset="flywire-fafb-v783b")
+  ```
+
+You need a FlyWire token, also called a CAVE token, only to use FlyWire's own servers,
+for example with [caveclient](https://caveconnectome.github.io/CAVEclient/) or
+[fafbseg](https://fafbseg-py.readthedocs.io). Neither is installed here. To set one up:
+
+1. Add the client to the environment with `pixi add --pypi caveclient`.
+2. Open <https://global.daf-apis.com/auth/api/v1/create_token>, sign in with a Google
+   account, and copy the token. Accept FlyWire's terms of service if asked. A new token
+   invalidates your previous one, so if you already have a token, copy it from
+   <https://global.daf-apis.com/sticky_auth/settings/tokens> instead.
+3. Save it once from a terminal, not from a notebook you might commit:
+
+   ```bash
+   pixi run python -c "from caveclient import CAVEclient; CAVEclient().auth.save_token(token=input('Token: '))"
+   ```
+
+   This stores the token in `~/.cloudvolume/secrets/`, outside the repository, where
+   caveclient and fafbseg find it.
 
 If you use the data, cite the papers for each dataset you use:
 
