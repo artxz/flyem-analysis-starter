@@ -147,15 +147,18 @@ You need a FlyWire token, also called a CAVE token, only to use FlyWire's own se
 for example with [caveclient](https://caveconnectome.github.io/CAVEclient/) or
 [fafbseg](https://fafbseg-py.readthedocs.io). Neither is installed here. To set one up:
 
-1. Add the client to the environment with `pixi add --pypi caveclient`.
+1. Add the client to the environment with `pixi add --pypi caveclient`. This changes
+   `pixi.toml` and `pixi.lock`; leave those changes uncommitted (CI installs with
+   `--locked`).
 2. Open <https://global.daf-apis.com/auth/api/v1/create_token>, sign in with a Google
    account, and copy the token. Accept FlyWire's terms of service if asked. A new token
-   invalidates your previous one, so if you already have a token, copy it from
-   <https://global.daf-apis.com/sticky_auth/settings/tokens> instead.
-3. Save it once from a terminal, not from a notebook you might commit:
+   invalidates your previous one, so if you already have one, reuse it: it is stored in
+   `~/.cloudvolume/secrets/cave-secret.json`, or ask your FlyWire contact how to retrieve it.
+3. Save it once from a terminal, not from a notebook you might commit. The token is
+   read without echoing it to the screen:
 
    ```bash
-   pixi run python -c "from caveclient import CAVEclient; CAVEclient().auth.save_token(token=input('Token: '))"
+   pixi run python -c "import getpass; from caveclient import CAVEclient; CAVEclient().auth.save_token(token=getpass.getpass('Token: '))"
    ```
 
    This stores the token in `~/.cloudvolume/secrets/`, outside the repository, where
