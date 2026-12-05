@@ -9,8 +9,8 @@ it. The history of how it was built (phases 0–5, November 2026) is in git:
 A shared starting point for analysing FlyEM connectome data, for analysts who are new to
 the data or the tooling. They fork or clone it instead of assembling an environment, data
 pipeline and plotting code from scratch. It provides a Pixi environment, prebuilt male CNS
-and FAFB-FlyWire data, a small tested library (`flyem_analysis_starter`), tutorials that
-each teach one idea, and a gallery that reproduces published figures.
+and FAFB-FlyWire data, a small tested library (`flyem_analysis_starter`) and tutorials that
+each teach one idea. Reproducing published figures is out of scope.
 
 It does not hold anyone's ongoing research (that lives in forks or separate repositories),
 and it does not replace neuprint-python, navis or connectome_interpreter: it combines them
@@ -70,7 +70,7 @@ fresh clone works end to end. CI is one job on three systems with no neuPrint to
    optional `build-data` step). `ol_rf.py` needs eight modules that were never committed:
    `utils.config`, `utils.cache`, `utils.core_data`, `utils.ol_data`, `utils.vic`,
    `utils.alpha_shape`, `utils.external_rf` and `utils.polarity`. Recover or rewrite them
-   first. No tutorial or gallery notebook needs them.
+   first. No tutorial needs them.
 
 ## Decisions
 
@@ -78,7 +78,7 @@ fresh clone works end to end. CI is one job on three systems with no neuPrint to
   which `plotter.py`, `ng_view.py`, `ol_rf.py` and the `params/` tables come from, and
   which has no "or later" notice.
 - **One maintainer.** The stable API is narrow (see CONTRIBUTING): the names in `__all__`,
-  `config`, and the hosted data's file names and columns. Tutorials and examples are
+  `config`, and the hosted data's file names and columns. Tutorials are
   copy-and-edit material. With no second reviewer, required CI checks gate `main`
   instead of required reviews.
 - **Distribution:** from a Git tag only, nothing on PyPI. A PyPI publishing step per

@@ -67,8 +67,7 @@ with the share of its input coming from neurons already reached (navis'
 `BayesianTraversalModel`, after Schlegel et al. 2021, run by
 `connectome_interpreter.find_instance_flow` with 20 steps and threshold 0.1). Low values
 are close to the eye. Stored per neuron (`..._hit.csv`) and per instance
-(`..._hit_per_group.csv`); load with `data.load_flow()`. See
-`examples/paper_figs/visual_pathways_layers`.
+(`..._hit_per_group.csv`); load with `data.load_flow()`.
 
 **Dataset tag**
 : The short name of a dataset in this package, e.g. `malecns_v1.0` (neuPrint

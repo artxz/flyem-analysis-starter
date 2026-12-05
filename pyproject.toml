@@ -76,7 +76,7 @@ ignore = ["B905"]
 
 [tool.ruff.lint.per-file-ignores]
 # Notebook pairs import mid-file and end cells with bare expressions to display them.
-"{tutorials,examples}/**/*.py" = ["E402", "B018"]
+"tutorials/**/*.py" = ["E402", "B018"]
 # The lambdas in plot_cns_neurons run inside the loop, so late binding is harmless.
 "src/flyem_analysis_starter/plotting/plotter.py" = ["B023"]
 # Jupyter injects `c` into its config files.

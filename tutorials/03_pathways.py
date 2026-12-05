@@ -293,5 +293,5 @@ for nr_hop, thre_layer in zip(nr_hops, weight_thre):
 # neurons.
 #
 # **Next:** tutorial `04_receptive_fields` places these effective weights on the
-# eye's hexagonal lattice. For pathways ordered by information-flow layers, see
-# the visual-pathways example in the gallery.
+# eye's hexagonal lattice. To order neurons by distance from the eye, load the
+# information-flow layers with `data.load_flow()` (see the glossary).

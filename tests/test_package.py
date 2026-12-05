@@ -104,11 +104,7 @@ def test_import_works_from_another_directory(tmp_path: Path) -> None:
 def test_notebooks_do_not_use_old_imports() -> None:
     """No notebook .py pair imports the old `utils` / `setup_data` packages."""
     pattern = re.compile(r"^\s*#?\s*(from|import)\s+(utils|setup_data)\b", re.M)
-    pairs = [
-        p
-        for folder in ("tutorials", "examples")
-        for p in (REPO / folder).glob("**/*.py")
-    ]
+    pairs = list((REPO / "tutorials").glob("**/*.py"))
     assert pairs, "no notebook .py pairs found"
     offenders = [
         str(p.relative_to(REPO)) for p in pairs if pattern.search(p.read_text("utf-8"))

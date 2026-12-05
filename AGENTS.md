@@ -8,8 +8,8 @@ sibling files (`CLAUDE.md` imports this one).
 **flyem-analysis-starter** (import `flyem_analysis_starter`) is a starting point for
 analysing FlyEM connectome data, mainly the male central nervous system (male CNS, neuPrint
 `male-cns:v1.0`) and FAFB-FlyWire (`flywire-fafb:v783b`). It provides a Pixi environment,
-downloadable prebuilt data, a small tested library, tutorials and a gallery of paper
-figures. The plan and its status are in `docs/plan.md`; terms are defined in
+downloadable prebuilt data, a small tested library and tutorials. Reproducing paper
+figures is out of scope. The plan and its status are in `docs/plan.md`; terms are defined in
 `docs/glossary.md`.
 
 ## Layout
@@ -23,8 +23,7 @@ src/flyem_analysis_starter/
   plotting/           # plot_2d_cns, plot_3d_cns, cached fetchers, roi_assets
   params/             # package data; params/README.md lists sources and licences
   smoke.py            # `pixi run smoke`: import the heavy stack, one tiny neuPrint query
-tutorials/            # 00_setup … 05_plot_neurons (.ipynb paired with .py)
-examples/paper_figs/  # gallery: male CNS, optic lobe, visual pathways figures
+tutorials/            # 00_setup … 06_cross_dataset (.ipynb paired with .py)
 deferred/             # ol_rf.py, waiting for missing upstream modules
 tests/                # pytest; markers `data` (needs downloaded files) and `neuprint` (needs a token)
 tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches its .py
@@ -56,7 +55,7 @@ tools/check_pairs.py  # `pixi run -e dev check-pairs`: every notebook matches it
 - **Environment:** run everything through Pixi (`pixi run …`, `pixi run -e dev pytest`).
   Python is pinned to 3.11. navis and connectome_interpreter come from pinned fork commits
   in `pixi.toml`; don't change them casually.
-- **Notebooks:** `tutorials/` and `examples/` hold `.ipynb` + `.py:percent` pairs. Edit the
+- **Notebooks:** `tutorials/` holds `.ipynb` + `.py:percent` pairs. Edit the
   `.py`, then `pixi run jupytext --sync <file>` (not a jupytext on `PATH`, which may be an
   older version). Pre-commit hooks strip outputs and check the pairs; if a hook modifies
   files, `git add` them and commit again. Each tutorial must pass Restart & Run All.

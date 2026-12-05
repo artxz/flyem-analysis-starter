@@ -8,8 +8,7 @@ Fork or clone it and build your own analysis on top. You get:
   neuprint-python, navis, connectome_interpreter, flybrains and cloud-volume, the same on
   Windows, macOS and Linux.
 - **Data:** prebuilt neuron tables and connectivity matrices, downloaded with one command.
-- **Tutorials** that each teach one idea, and a **gallery** that reproduces published
-  figures.
+- **Tutorials** that each teach one idea.
 - **A small tested library,** `flyem_analysis_starter`, for loading the data, eye-map
   coordinates and plotting neurons over brain outlines.
 
@@ -64,15 +63,11 @@ If you add or change the token while Jupyter is running, restart the notebook ke
 | [03_pathways](tutorials/03_pathways.py) | Signs, effective weights, barcode plots, pathway graphs | data |
 | [04_receptive_fields](tutorials/04_receptive_fields.py) | The eye's hex lattice; receptive fields for one and both eyes | data |
 | [05_plot_neurons](tutorials/05_plot_neurons.py) | Skeletons, meshes, brain outlines, ROIs and synapses | token |
+| [06_cross_dataset](tutorials/06_cross_dataset.py) | Match a cell type across the male CNS and FlyWire; move neurons between template brains with flybrains | token |
 
 Each runs top to bottom in about a minute on a laptop. Every notebook has a `.py` twin
 holding the same code as plain text (via Jupytext). You can open either one, and saving
 one updates the other.
-
-The **gallery** in [examples/paper_figs/](examples/paper_figs/) reproduces figures from
-Berg et al. 2026 (`male_cns`, male CNS), Nern et al. 2025 (`optic_lobe`, optic lobe) and
-Hoeller, Zhao et al. 2026 (`visual_pathways_layers`, visual pathways). These notebooks are
-longer. The first two need the token.
 
 Unfamiliar terms (`prop`, `inprop`, instance, hex coordinates, flow layers, …) are
 explained in the [glossary](docs/glossary.md).
@@ -80,14 +75,14 @@ explained in the [glossary](docs/glossary.md).
 ## Where to put your own work
 
 Keep your analysis in a folder of your own, for example `analysis/`, and copy any tutorial
-you want to adapt into it. If you leave `src/`, `tutorials/` and `examples/` untouched,
+you want to adapt into it. If you leave `src/` and `tutorials/` untouched,
 updates from this repository merge without conflicts. Everything runs through Pixi:
 `pixi run lab` for notebooks, `pixi run python my_script.py` for scripts, and
 `pixi add <package>` to add a dependency.
 
 | Folder | Contents |
 | --- | --- |
-| `tutorials/`, `examples/paper_figs/` | The notebooks above |
+| `tutorials/` | The notebooks above |
 | `src/flyem_analysis_starter/` | The library |
 | `cache/` | Downloaded data (`cache/data/`) and cached skeletons, meshes and synapses (gitignored) |
 | `docs/` | [Glossary](docs/glossary.md) and [project plan](docs/plan.md) |
@@ -231,9 +226,8 @@ Code and data adapted from other repositories. Each file's header and
 | Source | What came from it | Licence |
 | --- | --- | --- |
 | [reiserlab/visualpathways](https://github.com/reiserlab/visualpathways) | `plotting/plotter.py` (adapted), `plotting/ng_view.py` and `deferred/ol_rf.py` (copied), the data-build and flow code in `data/`, the optic-lobe lookup tables in `params/` | GPL-3.0 |
-| [reiserlab/male-drosophila-visual-system-connectome-code](https://github.com/reiserlab/male-drosophila-visual-system-connectome-code) (Nern et al. 2025) | earlier version of `plotter.py`; the optic-lobe gallery reproduces its figures | GPL-3.0 |
+| [reiserlab/male-drosophila-visual-system-connectome-code](https://github.com/reiserlab/male-drosophila-visual-system-connectome-code) (Nern et al. 2025) | earlier version of `plotter.py` | GPL-3.0 |
 | [Eyemap archive](https://artxz.github.io/eyemap-archive) (Reiser Lab) | the bundled male CNS eye map; `pixi run download-eyemaps` fetches others | data CC BY-SA 4.0 (cite Zhao et al. 2022 and Nern et al. 2025) |
-| [flyconnectome/2025malecns](https://github.com/flyconnectome/2025malecns) | connectivity clusters, downloaded at run time by the male CNS gallery, not redistributed | none stated |
 
 ## Licence
 
