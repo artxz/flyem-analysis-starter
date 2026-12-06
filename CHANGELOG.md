@@ -2,11 +2,15 @@
 
 This file covers the stable API only: the names each module lists in `__all__`
 (recorded in `tests/public_api.txt`), `flyem_analysis_starter.config`, and the file
-names and columns of the hosted data. Tutorials, examples, `deferred/` and private
+names and columns of the hosted data. Tutorials, `deferred/` and private
 `_` helpers change without notice. A public name is removed or renamed only after one
 release that raises a `DeprecationWarning`, and the entry below says what to change.
 
 ## Unreleased
+
+Outside the stable API: the paper-figure gallery (`examples/paper_figs/`) is removed;
+this repository no longer reproduces published figures. The hosted data is unchanged,
+flow layers included. New tutorial `06_cross_dataset` shows flybrains transforms.
 
 ## 0.1.0 (2026-11-30)
 

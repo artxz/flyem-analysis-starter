@@ -49,7 +49,7 @@ jupyterlab = ">=4.5.4,<5"
 openpyxl = ">=3.1,<4"
 platformdirs = ">=4"
 shapely = ">=2"
-# Imported directly by examples/paper_figs/optic_lobe; navis also needs it.
+# navis needs it for meshes.
 trimesh = ">=4,<6"
 
 # CPU-only conda-forge build so pip's resolver (see connectome-interpreter's
@@ -87,7 +87,7 @@ ruff = "==0.17.6"
 
 [feature.dev.tasks]
 test = "pytest"
-# Fail if any tutorials/ or examples/ notebook differs from its .py:percent pair.
+# Fail if any tutorials/ notebook differs from its .py:percent pair.
 check-pairs = "python tools/check_pairs.py"
 
 [environments]

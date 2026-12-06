@@ -10,7 +10,7 @@ repos:
 
   # Lint (with safe fixes) and format Python files. Settings and excluded files are
   # in pyproject.toml [tool.ruff]. Runs before jupytext, which copies changes in
-  # the tutorials/examples .py pairs over to their notebooks. Keep rev in step
+  # the tutorials .py pairs over to their notebooks. Keep rev in step
   # with ruff in pixi.toml.
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -35,4 +35,4 @@ repos:
     hooks:
       - id: jupytext
         args: ["--sync"]
-        files: ^(tutorials|examples)/
+        files: ^tutorials/

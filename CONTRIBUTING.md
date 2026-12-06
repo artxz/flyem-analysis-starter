@@ -11,7 +11,7 @@ best-effort basis, so replies may take a while. The roadmap and design decisions
 | `src/flyem_analysis_starter/`: names in each subpackage's `__all__`, plus `config` | **Yes** | Safe to import. A name is removed or renamed only after one release that raises a `DeprecationWarning`, and `CHANGELOG.md` says what to change. |
 | File names and columns of the hosted data | **Yes** | Any change gets a new data release and a changelog entry. |
 | Names starting with `_`, and anything not in `__all__` | No | May change in any release. |
-| `tutorials/`, `examples/` | No | Teaching material: copy a notebook and edit the copy. |
+| `tutorials/` | No | Teaching material: copy a notebook and edit the copy. |
 | `deferred/` | No | Code waiting for missing dependencies. |
 
 Code releases are tagged `vx.y.z`. Data releases are tagged separately, as
@@ -43,16 +43,14 @@ Tests marked `data` need `pixi run fetch-data`. Tests marked `neuprint` need a t
 GitHub Actions (`.github/workflows/ci.yml`) runs one job on Linux, Windows and macOS for
 pull requests, pushes to `main`, and once a month. The job runs ruff,
 `pixi run -e dev check-pairs`, `fetch-data`, `pytest -m "not neuprint"`, and the
-notebooks that need no token: tutorials `00` and `02`–`04`, and
-`examples/paper_figs/visual_pathways_layers`.
+notebooks that need no token: tutorials `00` and `02`–`04`.
 
 CI has no neuPrint token. Before merging a change that could affect them, run these
 locally with your token:
 
 - `pixi run smoke`
 - `pixi run -e dev pytest` (no `-m` filter)
-- tutorials `01` and `05`
-- for plotting or data changes, `examples/paper_figs/male_cns` and `optic_lobe`
+- tutorials `01`, `05` and `06`
 
 ## Pull requests
 

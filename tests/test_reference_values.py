@@ -5,12 +5,11 @@ restructuring can be checked against them. Where each value comes from:
 
 - ``pathways.ipynb`` output (executed 2026-09-04): meta row count, number of
   right-side input / LC10a neurons, unsigned 1-3 hop effective weights onto LC10a_R.
-- ``examples/paper_figs/visual_pathways_layers.ipynb`` output (2026-09-21, when it
-  was ``tutorials/paper_figs_visual_pathways_layers.ipynb``): ``main_groups`` counts
-  and the number of right optic-lobe cell types with a flow layer.
-- ``examples/paper_figs/optic_lobe.ipynb`` output (2026-09-21, then
-  ``tutorials/paper_figs_optic_lobe.ipynb``): MeTu and LPLC4_R neuron counts
-  (neuPrint).
+- Output of the visual-pathways gallery notebook (2026-09-21; the gallery was removed
+  in December 2026): ``main_groups`` counts and the number of right optic-lobe cell
+  types with a flow layer.
+- Output of the optic-lobe gallery notebook (2026-09-21): MeTu and LPLC4_R neuron
+  counts (neuPrint).
 - Measured from ``cache/data`` on 2026-11-19 with the code at that date (no notebook
   printed them): ``prop`` shape / nnz / dtype and the signed effective weights.
 
@@ -222,7 +221,7 @@ def test_lc10a_effective_weights_signed(meta, inprop):
 
 
 @pytest.mark.neuprint
-def test_optic_lobe_gallery_counts():
+def test_optic_lobe_type_counts():
     neuprint = pytest.importorskip("neuprint")
     from dotenv import load_dotenv
 

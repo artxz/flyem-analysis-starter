@@ -22,8 +22,7 @@
 # 1. the Python environment and the analysis libraries
 # 2. where the package keeps data and caches
 # 3. the downloaded data
-# 4. the neuPrint token (needed only for tutorials `01` and `05` and the
-#    gallery)
+# 4. the neuPrint token (needed only for tutorials `01`, `05` and `06`)
 #
 # **Before you start:** in a terminal, in the project folder, run
 #
@@ -104,8 +103,7 @@ print(f"meta: {len(meta):,} neurons; prop: {prop.shape}, {prop.nnz:,} connected 
 #
 # ## 4. neuPrint token
 #
-# Tutorials `01` and `05`, and the gallery, query neuPrint. They need a personal
-# token:
+# Tutorials `01`, `05` and `06` query neuPrint. They need a personal token:
 #
 # 1. sign in at <https://neuprint.janelia.org> and open **Account** to copy your
 #    token
@@ -121,7 +119,7 @@ from flyem_analysis_starter.neuprint_client import NeuprintConnectionError, conn
 
 token = os.environ.get("NEUPRINT_APPLICATION_CREDENTIALS", "")
 if not token or token == "your_token_here":
-    print("No token set: tutorials 01 and 05 will not run (02-04 are fine).")
+    print("No token set: tutorials 01, 05 and 06 will not run (02-04 are fine).")
 else:
     try:
         client = connect()
@@ -137,3 +135,4 @@ else:
 # - `02_connectivity_matrices`: the downloaded tables and matrices
 # - `03_pathways`, `04_receptive_fields`: multi-hop connectivity on the eye
 # - `05_plot_neurons`: draw neurons over the brain outline
+# - `06_cross_dataset`: the same cell type in the male CNS and FlyWire

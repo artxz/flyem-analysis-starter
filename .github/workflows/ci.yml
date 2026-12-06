@@ -64,5 +64,4 @@ jobs:
             tutorials/00_setup.ipynb \
             tutorials/02_connectivity_matrices.ipynb \
             tutorials/03_pathways.ipynb \
-            tutorials/04_receptive_fields.ipynb \
-            examples/paper_figs/visual_pathways_layers.ipynb
+            tutorials/04_receptive_fields.ipynb

@@ -1,4 +1,4 @@
-"""Fail if a notebook in tutorials/ or examples/ is out of sync with its .py pair.
+"""Fail if a notebook in tutorials/ is out of sync with its .py pair.
 
 Usage: `pixi run -e dev check-pairs`. Compares contents, not timestamps (a fresh
 checkout has arbitrary file times): each `.ipynb` is rendered as `py:percent`
@@ -15,7 +15,7 @@ from pathlib import Path
 import jupytext
 
 REPO = Path(__file__).resolve().parents[1]
-FOLDERS = ("tutorials", "examples")
+FOLDERS = ("tutorials",)
 
 
 def _norm(text: str) -> list[str]:

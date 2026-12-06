@@ -204,5 +204,5 @@ print(f"saved {out}")
 # "LC10a_R"]`) with `plot_2d_cns`, or use `outline_region="cb"` to frame the
 # central brain only.
 #
-# **More:** the gallery in `examples/paper_figs/` reproduces published figures
-# with these tools.
+# **Next:** tutorial `06_cross_dataset` draws the same cell type from the male
+# CNS and FlyWire in one brain.
