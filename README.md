@@ -27,8 +27,8 @@ Fork or clone it and build your own analysis on top. You get:
 2. **Clone the repository and add your neuPrint token:**
 
    ```bash
-   git clone https://github.com/artxz/flyem-analysis-template.git
-   cd flyem-analysis-template
+   git clone https://github.com/artxz/flyem-analysis-starter.git
+   cd flyem-analysis-starter
    cp .env.example .env    # Windows Command Prompt: copy .env.example .env
    ```
 
@@ -93,7 +93,7 @@ You can install the library into any Python 3.11+ environment from a release tag
 not on PyPI.
 
 ```bash
-pip install "flyem-analysis-starter[all] @ git+https://github.com/artxz/flyem-analysis-template.git@v0.1.0"
+pip install "flyem-analysis-starter[all] @ git+https://github.com/artxz/flyem-analysis-starter.git@v0.1.0"
 ```
 
 Drop `@v0.1.0` to get the latest `main`. [CHANGELOG.md](CHANGELOG.md) lists what each
@@ -207,7 +207,7 @@ The eye maps used in tutorial `04` come from the eyemap archive (see
 ## Help and contributing
 
 Ask questions and report bugs in
-[GitHub issues](https://github.com/artxz/flyem-analysis-template/issues). For questions
+[GitHub issues](https://github.com/artxz/flyem-analysis-starter/issues). For questions
 about the neuPrint data itself, see the help pages on the neuPrint website. To contribute,
 see [CONTRIBUTING.md](CONTRIBUTING.md). One maintainer reviews on a best-effort basis.
 
