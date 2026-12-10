@@ -12,6 +12,12 @@ Outside the stable API: the paper-figure gallery (`examples/paper_figs/`) is rem
 this repository no longer reproduces published figures. The hosted data is unchanged,
 flow layers included. New tutorial `06_cross_dataset` shows flybrains transforms.
 
+The repository is renamed from `artxz/flyem-analysis-template` to
+`artxz/flyem-analysis-starter`, matching the package name. GitHub redirects the old
+URLs, so existing clones, the `@v0.1.0` install line and the data download links keep
+working; update a clone with
+`git remote set-url origin https://github.com/artxz/flyem-analysis-starter.git`.
+
 ## 0.1.0 (2026-11-30)
 
 First release. Install it from the Git tag (`@v0.1.0`; see the README); it is not
